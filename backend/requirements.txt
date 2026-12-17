@@ -1,5 +1,6 @@
 flask
 flask-cors
+mcp
 pymongo
 dnspython  # required by pymongo for mongodb+srv:// URIs
 python-dotenv
