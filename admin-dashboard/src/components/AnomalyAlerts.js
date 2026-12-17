@@ -1,7 +1,5 @@
 import { useEffect, useState } from "react";
-import axios from "axios";
-
-const API_URL = process.env.REACT_APP_API_URL || "http://localhost:5000/api";
+import api from "../services/api";
 
 const SEVERITY_STYLE = {
   Critical: { color: "#fff", bg: "#C53030", border: "#C53030" },
@@ -15,8 +13,8 @@ const AnomalyAlerts = () => {
 
   useEffect(() => {
     const fetchAnomalies = () => {
-      axios
-        .get(`${API_URL}/analytics/anomalies`)
+      api
+        .getAnomalies()
         .then((res) => { setResult(res.data); setError(false); })
         .catch(() => setError(true));
     };

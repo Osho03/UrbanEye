@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import axios from "axios";
+import api, { mediaUrl, missingImageUrl } from "../services/api";
 import { Link } from "react-router-dom";
 
 const IssueList = () => {
@@ -28,10 +28,7 @@ const IssueList = () => {
 
     const fetchIssues = async () => {
         try {
-            const API_URL = process.env.REACT_APP_API_URL || "http://localhost:5000/api";
-            // Get base URL for media (remove /api)
-            const BASE_URL = API_URL.replace("/api", "");
-            const res = await axios.get(`${API_URL}/admin/issues`);
+            const res = await api.getIssues();
             setIssues(res.data);
             setLoading(false);
         } catch (err) {
@@ -127,13 +124,11 @@ const IssueList = () => {
                                 // ... (rest of map logic remains same, just styling updates)
                                 let thumbUrl = null;
                                 let isVideo = false;
-                                const API_URL = process.env.REACT_APP_API_URL || "http://localhost:5000/api";
-                                const BASE_URL = API_URL.replace("/api", "");
                                 // Phase 3: prefer AI-annotated thumbnail when available
                                 const rawThumbPath = issue.detected_image || issue.image_path;
                                 if (rawThumbPath) {
                                     const normalizedPath = rawThumbPath.replace(/\\/g, "/");
-                                    thumbUrl = `${BASE_URL}/${normalizedPath}`;
+                                    thumbUrl = mediaUrl(normalizedPath);
                                     const lower = normalizedPath.toLowerCase();
                                     if (issue.media_type === "video" || (!issue.detected_image && (lower.endsWith(".mp4") || lower.endsWith(".mov")))) {
                                         isVideo = true;
@@ -153,7 +148,7 @@ const IssueList = () => {
                                                         src={thumbUrl}
                                                         alt="evidence"
                                                         style={{ width: "60px", height: "60px", objectFit: "cover", borderRadius: "10px", border: "2px solid rgba(255,255,255,0.2)", boxShadow: '0 2px 8px rgba(0,0,0,0.25)' }}
-                                                        onError={(e) => { e.target.onerror = null; e.target.src = `${BASE_URL}/uploads/__missing__`; }}
+                                                        onError={(e) => { e.target.onerror = null; e.target.src = missingImageUrl(); }}
                                                     />
                                                 )
                                             ) : (

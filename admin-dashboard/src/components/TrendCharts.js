@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import axios from "axios";
+import api from "../services/api";
 import {
   Chart as ChartJS,
   CategoryScale,
@@ -13,8 +13,6 @@ import {
 import { Line } from "react-chartjs-2";
 
 ChartJS.register(CategoryScale, LinearScale, PointElement, LineElement, Filler, Tooltip, Legend);
-
-const API_URL = process.env.REACT_APP_API_URL || "http://localhost:5000/api";
 
 const PALETTE = [
   "#E53E3E", "#DD6B20", "#3182CE", "#805AD5",
@@ -30,8 +28,8 @@ const TrendCharts = () => {
   useEffect(() => {
     let alive = true;
     setLoading(true);
-    axios
-      .get(`${API_URL}/analytics/trends?days=${days}&granularity=${granularity}`)
+    api
+      .getTrends(days, granularity)
       .then((res) => { if (alive) { setData(res.data); setLoading(false); } })
       .catch(() => { if (alive) setLoading(false); });
     return () => { alive = false; };

@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import axios from 'axios';
+import api from '../services/api';
 import './AIRecommendation.css';
 
 /**
@@ -24,10 +24,7 @@ function AIRecommendation({ issueId }) {
             setLoading(true);
             setError(null);
 
-            const API_URL = process.env.REACT_APP_API_URL || "http://localhost:5000/api";
-            const response = await axios.get(
-                `${API_URL}/admin/issues/${issueId}/ai-recommendation`
-            );
+            const response = await api.getRecommendation(issueId);
 
             if (response.data.success) {
                 setRecommendation(response.data);

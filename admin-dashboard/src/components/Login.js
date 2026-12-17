@@ -1,5 +1,5 @@
 import { useState } from "react";
-import axios from "axios";
+import api from "../services/api";
 import { useNavigate } from "react-router-dom";
 
 const Login = ({ onLogin }) => {
@@ -13,13 +13,7 @@ const Login = ({ onLogin }) => {
         setError("");
 
         try {
-            // Use environment variable for API URL or default
-            const API_URL = process.env.REACT_APP_API_URL || "http://localhost:5000/api";
-
-            const res = await axios.post(`${API_URL}/admin/login`, {
-                username,
-                password
-            });
+            const res = await api.login(username, password);
 
             if (res.data.success) {
                 onLogin(res.data.token);

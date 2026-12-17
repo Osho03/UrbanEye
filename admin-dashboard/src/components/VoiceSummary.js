@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import axios from 'axios';
+import api, { mediaUrl } from '../services/api';
 import './VoiceSummary.css';
 
 const VoiceSummary = ({ issueId, description }) => {
@@ -9,14 +9,12 @@ const VoiceSummary = ({ issueId, description }) => {
     const [playing, setPlaying] = useState(false);
     const [error, setError] = useState(null);
 
-    const API_URL = process.env.REACT_APP_API_URL || 'http://localhost:5000/api';
-
     const generateSummary = async () => {
         setLoading(true);
         setError(null);
 
         try {
-            const response = await axios.post(`${API_URL}/admin/issues/${issueId}/summary/generate`);
+            const response = await api.generateSummary(issueId);
 
             if (response.data.success) {
                 setSummary(response.data.summary);
@@ -36,9 +34,7 @@ const VoiceSummary = ({ issueId, description }) => {
         setError(null);
 
         try {
-            const response = await axios.post(`${API_URL}/admin/issues/${issueId}/voice/generate`, {
-                voice: 'alloy' // Can be: alloy, echo, fable, onyx, nova, shimmer
-            });
+            const response = await api.generateVoice(issueId, 'alloy');
 
             if (response.data.success) {
                 setAudio(response.data.audio_url);
@@ -83,7 +79,7 @@ const VoiceSummary = ({ issueId, description }) => {
         }
 
         // Standard backend audio playback
-        const audioElement = new Audio(`${API_URL}${audio}`);
+        const audioElement = new Audio(mediaUrl(audio));
 
         audioElement.onplay = () => setPlaying(true);
         audioElement.onended = () => setPlaying(false);

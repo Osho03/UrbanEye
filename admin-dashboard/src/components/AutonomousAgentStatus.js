@@ -1,16 +1,14 @@
 import React, { useState, useEffect } from "react";
-import axios from "axios";
+import api from "../services/api";
 
 const AutonomousAgentStatus = () => {
     const [status, setStatus] = useState(null);
     const [loading, setLoading] = useState(false);
     const [triggering, setTriggering] = useState(false);
 
-    const API_URL = process.env.REACT_APP_API_URL || "http://localhost:5000/api";
-
     const fetchStatus = async () => {
         try {
-            const res = await axios.get(`${API_URL}/admin/autonomous/status`);
+            const res = await api.getAgentStatus();
             setStatus(res.data);
         } catch (err) {
             console.error("Error fetching agent status:", err);
@@ -26,7 +24,7 @@ const AutonomousAgentStatus = () => {
     const handleTrigger = async () => {
         setTriggering(true);
         try {
-            const res = await axios.post(`${API_URL}/admin/autonomous/trigger`);
+            const res = await api.triggerAgent();
             alert(res.data.message);
             fetchStatus();
         } catch (err) {

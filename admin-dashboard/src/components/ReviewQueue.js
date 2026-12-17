@@ -1,8 +1,5 @@
 import React, { useState, useEffect, useCallback } from "react";
-import axios from "axios";
-
-const API_URL = process.env.REACT_APP_API_URL || "http://localhost:5000/api";
-const BASE_URL = API_URL.replace(/\/api$/, "");
+import api, { mediaUrl, missingImageUrl } from "../services/api";
 
 const pct = (v) => (typeof v === "number" ? `${Math.round(v * 100)}%` : "--");
 
@@ -25,7 +22,7 @@ const ReviewQueue = () => {
 
     const fetchQueue = useCallback(async () => {
         try {
-            const res = await axios.get(`${API_URL}/admin/review-queue?limit=12`);
+            const res = await api.getReviewQueue(12);
             if (res.data?.success) {
                 setData(res.data);
                 setError(null);
@@ -45,7 +42,7 @@ const ReviewQueue = () => {
         setBusy(true);
         setNote(null);
         try {
-            const res = await axios.post(`${API_URL}/admin/review-queue/${issueId}`, body);
+            const res = await api.decideReview(issueId, body);
             if (res.data?.success) {
                 const extra = res.data.box_note ? ` (${res.data.box_note})` : "";
                 setNote({ ok: true, text: `${res.data.message}${extra}` });
@@ -64,9 +61,7 @@ const ReviewQueue = () => {
         setBusy(true);
         setOrphan(null);
         try {
-            const res = commit
-                ? await axios.post(`${API_URL}/admin/ml/reconcile-uploads`)
-                : await axios.get(`${API_URL}/admin/ml/reconcile-uploads`);
+            const res = await api.reconcileUploads(commit);
             setOrphan(res.data);
             if (commit && res.data?.created) await fetchQueue();
         } catch (err) {
@@ -80,7 +75,7 @@ const ReviewQueue = () => {
         setTraining(true);
         setNote(null);
         try {
-            const res = await axios.post(`${API_URL}/admin/ml/retrain`);
+            const res = await api.retrain();
             const d = res.data?.retrain;
             setNote({
                 ok: d?.status === "done",
@@ -198,9 +193,9 @@ const ReviewQueue = () => {
                             borderRadius: "12px", background: "rgba(255,255,255,0.6)",
                             border: "1px solid rgba(237,137,54,0.22)" }}>
                             <img
-                                src={`${BASE_URL}/${it.detected_image || it.image_path}`}
+                                src={mediaUrl(it.detected_image || it.image_path)}
                                 alt={it.title || "upload"}
-                                onError={(e) => { e.target.onerror = null; e.target.src = `${BASE_URL}/uploads/__missing__`; }}
+                                onError={(e) => { e.target.onerror = null; e.target.src = missingImageUrl(); }}
                                 style={{ width: "128px", height: "128px", objectFit: "cover", borderRadius: "10px",
                                     border: "1px solid rgba(0,0,0,0.08)", flexShrink: 0, background: "#EDF2F7" }}
                             />

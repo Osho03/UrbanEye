@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import axios from "axios";
+import api from "../services/api";
 
 const PredictiveMaintenance = () => {
     const [hotspots, setHotspots] = useState([]);
@@ -8,8 +8,7 @@ const PredictiveMaintenance = () => {
     useEffect(() => {
         const fetchHotspots = async () => {
             try {
-                const API_URL = process.env.REACT_APP_API_URL || "http://localhost:5000/api";
-                const res = await axios.get(`${API_URL}/analytics/hotspots`);
+                const res = await api.getHotspots();
                 setHotspots(res.data);
                 setLoading(false);
             } catch (err) {

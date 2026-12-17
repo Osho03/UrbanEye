@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { MapContainer, TileLayer, Marker, Popup, useMap, Circle, LayersControl } from "react-leaflet";
 import "leaflet/dist/leaflet.css";
 import L from "leaflet";
-import axios from "axios";
+import api from "../services/api";
 import { Link } from "react-router-dom";
 
 // Fix for default marker icon issues in React Leaflet
@@ -99,8 +99,7 @@ const MapView = () => {
 
     const fetchIssues = async () => {
         try {
-            const API_URL = process.env.REACT_APP_API_URL || "http://localhost:5000/api";
-            const res = await axios.get(`${API_URL}/admin/issues`);
+            const res = await api.getIssues();
             const validIssues = res.data.filter(i =>
                 !isNaN(parseFloat(i.latitude)) && !isNaN(parseFloat(i.longitude))
             );

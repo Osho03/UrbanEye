@@ -1,8 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-
-const API_URL = process.env.REACT_APP_API_URL || "http://localhost:5000/api";
-const BASE_URL = API_URL.replace(/\/api$/, "");
-const STREAM_URL = `${API_URL}/analytics/stream`;
+import { streamUrl, mediaUrl } from "../services/api";
 
 const TYPE_COLORS = {
   pothole: "#E53E3E",
@@ -47,7 +44,7 @@ const LiveFeed = () => {
   useEffect(() => {
     let es;
     try {
-      es = new EventSource(STREAM_URL);
+      es = new EventSource(streamUrl);
     } catch (e) {
       console.error("EventSource not supported:", e);
       return;
@@ -138,9 +135,9 @@ const LiveFeed = () => {
               padding: "8px 12px"
             }}>
               <img
-                src={photo ? `${BASE_URL}/${photo}` : `${BASE_URL}/uploads/__missing__`}
+                src={mediaUrl(photo)}
                 alt={type}
-                onError={(e) => { e.target.onerror = null; e.target.src = `${BASE_URL}/uploads/__missing__`; }}
+                onError={(e) => { e.target.onerror = null; e.target.src = mediaUrl(null); }}
                 style={{
                   width: "44px", height: "44px", objectFit: "cover",
                   borderRadius: "8px", background: "rgba(255,255,255,0.05)"

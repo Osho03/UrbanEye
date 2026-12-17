@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import axios from "axios";
+import api, { mediaUrl, missingImageUrl } from "../services/api";
 import { useParams, useNavigate } from "react-router-dom";
 import AIRecommendation from "./AIRecommendation";  // Phase 10
 import AIVoiceAssistant from "./AIVoiceAssistant";  // Phase 11 - Voice assistant
@@ -35,10 +35,7 @@ const IssueDetail = () => {
 
     const fetchAiSummary = async () => {
         try {
-            const API_URL = process.env.REACT_APP_API_URL || "http://localhost:5000/api";
-            // Wait a brief moment to ensure backend analysis is ready if it's a new issue
-            // CORRECT ROUTE: /api/issues (from citizen API) not /api/admin
-            const res = await axios.get(`${API_URL}/issues/${id}/ai-summary`);
+            const res = await api.getAiSummary(id);
             setAiSummary(res.data);
         } catch (err) {
             console.error("AI Agent Offline:", err);
@@ -55,8 +52,7 @@ const IssueDetail = () => {
 
     const fetchIssue = async () => {
         try {
-            const API_URL = process.env.REACT_APP_API_URL || "http://localhost:5000/api";
-            const res = await axios.get(`${API_URL}/admin/issues/${id}`);
+            const res = await api.getIssue(id);
             setIssue(res.data);
             if (res.data.admin_remarks) setRemarks(res.data.admin_remarks);
             setLoading(false);
@@ -69,8 +65,7 @@ const IssueDetail = () => {
     const handleVerify = async (isValid) => {
         setProcessing(true);
         try {
-            const API_URL = process.env.REACT_APP_API_URL || "http://localhost:5000/api";
-            await axios.post(`${API_URL}/admin/issues/${id}/verify`, {
+            await api.verifyIssue(id, {
                 is_valid: isValid,
                 corrected_type: getIssueTypeString(issue.issue_type) // Or allow editing
             });
@@ -86,8 +81,7 @@ const IssueDetail = () => {
     const handleStatusUpdate = async (newStatus) => {
         setProcessing(true);
         try {
-            const API_URL = process.env.REACT_APP_API_URL || "http://localhost:5000/api";
-            await axios.post(`${API_URL}/admin/issues/${id}/status`, {
+            await api.updateStatus(id, {
                 status: newStatus,
                 remarks: remarks
             });
@@ -108,16 +102,13 @@ const IssueDetail = () => {
     let annotatedUrl = null;  // Phase 3: AI-annotated overlay
     let isVideo = false;
 
-    const API_URL = process.env.REACT_APP_API_URL || "http://localhost:5000/api";
-    const BASE_URL = API_URL.replace("/api", "");
-
     if (issue.detected_image) {
-        annotatedUrl = `${BASE_URL}/${issue.detected_image.replace(/\\/g, "/")}`;
+        annotatedUrl = mediaUrl(issue.detected_image);
     }
 
     if (issue.image_path) {
         const normalizedPath = issue.image_path.replace(/\\/g, "/");
-        imageUrl = `${BASE_URL}/${normalizedPath}`;
+        imageUrl = mediaUrl(normalizedPath);
 
         // Determine type
         const lowerPath = normalizedPath.toLowerCase();
@@ -254,7 +245,7 @@ const IssueDetail = () => {
                                                 src={imageUrl}
                                                 alt={issue.issue_type}
                                                 className="detail-image"
-                                                onError={(e) => { e.target.onerror = null; e.target.src = `${BASE_URL}/uploads/__missing__`; }}
+                                                onError={(e) => { e.target.onerror = null; e.target.src = missingImageUrl(); }}
                                             />
                                         </>
                                     )}
@@ -282,7 +273,7 @@ const IssueDetail = () => {
                                     </tr>
                                     <tr>
                                         <td><strong>Confidence</strong></td>
-                                        <td>{((issue.confidence || 0.85) * 100).toFixed(1)}%</td>
+                                        <td>{issue.confidence == null ? "—" : `${(issue.confidence * 100).toFixed(1)}%`}</td>
                                     </tr>
                                     <tr>
                                         <td><strong>Severity</strong></td>
@@ -436,13 +427,11 @@ const IssueDetail = () => {
                         <div style={{ flex: 1, minWidth: "280px" }}>
                             <p style={{ fontSize: "0.9rem", color: "#94a3b8" }}>AI Depth Map & Topology</p>
                             {(() => {
-                                const API_URL = process.env.REACT_APP_API_URL || "http://localhost:5000/api";
-                                const BASE_URL = API_URL.replace("/api", "");
                                 return (
                                     <img
-                                        src={`${BASE_URL}/uploads/${issue.volumetric_data.depth_map_filename}`}
+                                        src={mediaUrl(`uploads/${issue.volumetric_data.depth_map_filename}`)}
                                         alt="Depth Map"
-                                        onError={(e) => { e.target.onerror = null; e.target.src = `${BASE_URL}/uploads/__missing__`; }}
+                                        onError={(e) => { e.target.onerror = null; e.target.src = missingImageUrl(); }}
                                         style={{ width: "100%", borderRadius: "12px", border: "1px solid rgba(255,255,255,0.12)" }}
                                     />
                                 );

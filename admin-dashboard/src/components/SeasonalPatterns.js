@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import axios from "axios";
+import api from "../services/api";
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun",
     "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
@@ -18,8 +18,7 @@ const SeasonalPatterns = () => {
     const [error, setError] = useState(false);
 
     useEffect(() => {
-        const API_URL = process.env.REACT_APP_API_URL || "http://localhost:5000/api";
-        axios.get(`${API_URL}/analytics/patterns`)
+        api.getPatterns()
             .then((res) => setData(res.data))
             .catch(() => setError(true));
     }, []);

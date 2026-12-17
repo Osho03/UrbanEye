@@ -1,15 +1,13 @@
 import React, { useState, useEffect } from "react";
-import axios from "axios";
+import api from "../services/api";
 
 const AIModelHealth = () => {
     const [health, setHealth] = useState(null);
     const [running, setRunning] = useState(false);
 
-    const API_URL = process.env.REACT_APP_API_URL || "http://localhost:5000/api";
-
     const fetchHealth = async () => {
         try {
-            const res = await axios.get(`${API_URL}/analytics/model-health`);
+            const res = await api.getModelHealth();
             setHealth(res.data);
             setRunning(res.data?.benchmark?.running === true);
         } catch (err) {
@@ -26,11 +24,11 @@ const AIModelHealth = () => {
     const handleBenchmark = async () => {
         setRunning(true);
         try {
-            await axios.post(`${API_URL}/analytics/benchmark`);
+            await api.startBenchmark();
             // poll until the async job finishes
             const poll = setInterval(async () => {
                 try {
-                    const res = await axios.get(`${API_URL}/analytics/model-health`);
+                    const res = await api.getModelHealth();
                     setHealth(res.data);
                     if (res.data?.benchmark?.running !== true) {
                         setRunning(false);

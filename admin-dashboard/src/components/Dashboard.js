@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import axios from "axios";
+import api from "../services/api";
 import {
     Chart as ChartJS,
     ArcElement,
@@ -43,8 +43,7 @@ const Dashboard = () => {
 
     const fetchStats = async () => {
         try {
-            const API_URL = process.env.REACT_APP_API_URL || "http://localhost:5000/api";
-            const res = await axios.get(`${API_URL}/analytics/stats`);
+            const res = await api.getStats();
             setStats(res.data);
             setLoading(false);
         } catch (err) {
