@@ -2,6 +2,8 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:flutter_animate/flutter_animate.dart';
 import '../services/api_service.dart';
 
 class ChatbotScreen extends StatefulWidget {
@@ -112,18 +114,20 @@ class _ChatbotScreenState extends State<ChatbotScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: const Color(0xFFFAFBFD),
       appBar: AppBar(
         title: Row(
           children: [
-            const Text('🤖 '),
+            const Icon(LucideIcons.bot, size: 20),
+            const SizedBox(width: 8),
             Text('AI Assistant',
-                style: GoogleFonts.inter(fontWeight: FontWeight.w600)),
+                style: GoogleFonts.plusJakartaSans(fontWeight: FontWeight.w700)),
           ],
         ),
         actions: [
           IconButton(
             onPressed: _clearChat,
-            icon: const Icon(Icons.delete_outline),
+            icon: const Icon(LucideIcons.trash2),
             tooltip: 'Clear Chat',
           ),
         ],
@@ -185,14 +189,14 @@ class _ChatbotScreenState extends State<ChatbotScreen> {
                   Container(
                     decoration: const BoxDecoration(
                       gradient: LinearGradient(
-                        colors: [Color(0xFF667eea), Color(0xFF764ba2)],
+                        colors: [Color(0xFF1565C0), Color(0xFF0D47A1)],
                       ),
                       shape: BoxShape.circle,
                     ),
                     child: IconButton(
                       onPressed: _isLoading ? null : () => _sendMessage(),
-                      icon: const Icon(Icons.send_rounded,
-                          color: Colors.white, size: 20),
+                      icon: const Icon(LucideIcons.send,
+                          color: Colors.white, size: 19),
                     ),
                   ),
                 ],
@@ -221,17 +225,25 @@ class _ChatbotScreenState extends State<ChatbotScreen> {
               ),
               child: Column(
                 children: [
-                  const Text('👋', style: TextStyle(fontSize: 48)),
+                  Container(
+                    padding: const EdgeInsets.all(16),
+                    decoration: const BoxDecoration(
+                      color: Color(0xFFE8F0FE),
+                      shape: BoxShape.circle,
+                    ),
+                    child: const Icon(LucideIcons.sparkles,
+                        size: 40, color: Color(0xFF1565C0)),
+                  ),
                   const SizedBox(height: 12),
                   Text(
                     'Hi! How can I help?',
-                    style: GoogleFonts.inter(
+                    style: GoogleFonts.plusJakartaSans(
                         fontSize: 20, fontWeight: FontWeight.w700),
                   ),
                   const SizedBox(height: 8),
                   Text(
                     'Ask me about reporting issues, tracking complaints, or city services.',
-                    style: GoogleFonts.inter(
+                    style: GoogleFonts.plusJakartaSans(
                         fontSize: 14, color: Colors.grey.shade600),
                     textAlign: TextAlign.center,
                   ),
@@ -242,21 +254,25 @@ class _ChatbotScreenState extends State<ChatbotScreen> {
                     alignment: WrapAlignment.center,
                     children: [
                       _QuickReplyButton(
-                        label: '📸 How do I report?',
+                        label: 'How do I report?',
+                        icon: LucideIcons.camera,
                         onTap: () => _sendMessage('How do I report an issue?'),
                       ),
                       _QuickReplyButton(
-                        label: '🔍 Issue types?',
+                        label: 'Issue types?',
+                        icon: LucideIcons.search,
                         onTap: () =>
                             _sendMessage('What types of issues can I report?'),
                       ),
                       _QuickReplyButton(
-                        label: '📊 Track status',
+                        label: 'Track status',
+                        icon: LucideIcons.chartNoAxesCombined,
                         onTap: () => _sendMessage(
                             'How can I track my complaint status?'),
                       ),
                       _QuickReplyButton(
-                        label: '📍 How GPS works?',
+                        label: 'How GPS works?',
+                        icon: LucideIcons.mapPin,
                         onTap: () =>
                             _sendMessage('How does location tracking work?'),
                       ),
@@ -284,7 +300,7 @@ class _ChatbotScreenState extends State<ChatbotScreen> {
         decoration: BoxDecoration(
           gradient: isUser
               ? const LinearGradient(
-                  colors: [Color(0xFF667eea), Color(0xFF764ba2)])
+                  colors: [Color(0xFF1565C0), Color(0xFF0D47A1)])
               : null,
           color: isUser ? null : Colors.white,
           borderRadius: BorderRadius.circular(16).copyWith(
@@ -294,7 +310,7 @@ class _ChatbotScreenState extends State<ChatbotScreen> {
           boxShadow: [
             BoxShadow(
               color: isUser
-                  ? const Color(0xFF667eea).withValues(alpha: 0.3)
+                  ? const Color(0xFF1565C0).withValues(alpha: 0.3)
                   : Colors.black.withValues(alpha: 0.06),
               blurRadius: 8,
               offset: const Offset(0, 2),
@@ -304,14 +320,17 @@ class _ChatbotScreenState extends State<ChatbotScreen> {
         ),
         child: Text(
           msg.content,
-          style: GoogleFonts.inter(
+          style: GoogleFonts.plusJakartaSans(
             color: isUser ? Colors.white : Colors.grey.shade800,
             fontSize: 14,
             height: 1.4,
           ),
         ),
       ),
-    );
+    )
+        .animate()
+        .fadeIn(duration: 250.ms)
+        .slideY(begin: 0.08, end: 0);
   }
 
   Widget _buildTypingIndicator() {
@@ -335,7 +354,7 @@ class _ChatbotScreenState extends State<ChatbotScreen> {
             const _BouncingDot(delay: 320),
             const SizedBox(width: 8),
             Text('Thinking...',
-                style: GoogleFonts.inter(color: Colors.grey, fontSize: 13)),
+                style: GoogleFonts.plusJakartaSans(color: Colors.grey, fontSize: 13)),
           ],
         ),
       ),
@@ -351,21 +370,36 @@ class _ChatMessage {
 
 class _QuickReplyButton extends StatelessWidget {
   final String label;
+  final IconData icon;
   final VoidCallback onTap;
 
-  const _QuickReplyButton({required this.label, required this.onTap});
+  const _QuickReplyButton({
+    required this.label,
+    required this.icon,
+    required this.onTap,
+  });
 
   @override
   Widget build(BuildContext context) {
     return OutlinedButton(
       onPressed: onTap,
       style: OutlinedButton.styleFrom(
-        foregroundColor: const Color(0xFF667eea),
-        side: const BorderSide(color: Color(0xFF667eea)),
+        foregroundColor: const Color(0xFF1565C0),
+        side: const BorderSide(color: Color(0xFFC9DDF5)),
+        backgroundColor: Colors.white,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
       ),
-      child: Text(label, style: const TextStyle(fontSize: 13)),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 15),
+          const SizedBox(width: 6),
+          Text(label,
+              style: GoogleFonts.plusJakartaSans(
+                  fontSize: 12, fontWeight: FontWeight.w600)),
+        ],
+      ),
     );
   }
 }

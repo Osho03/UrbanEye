@@ -2,6 +2,8 @@
 // All AI operations are processed by the Flask backend.
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:cached_network_image/cached_network_image.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:intl/intl.dart';
 import '../models/issue_model.dart';
 import '../services/api_service.dart';
@@ -53,16 +55,24 @@ class _IssueDetailScreenState extends State<IssueDetailScreen> {
           children: [
             // Hero Image
             if (issue.imagePath != null)
-              SizedBox(
-                height: 250,
-                child: Image.network(
-                  ApiService.getImageUrl(issue.imagePath),
-                  fit: BoxFit.cover,
-                  errorBuilder: (_, __, ___) => Container(
-                    color: Colors.grey.shade200,
-                    child: const Center(
-                      child: Icon(Icons.image_not_supported,
-                          size: 48, color: Colors.grey),
+              ClipRRect(
+                borderRadius: const BorderRadius.vertical(
+                    bottom: Radius.circular(24)),
+                child: SizedBox(
+                  height: 250,
+                  child: CachedNetworkImage(
+                    imageUrl: ApiService.getImageUrl(issue.imagePath),
+                    fit: BoxFit.cover,
+                    placeholder: (_, __) => Container(
+                        color: const Color(0xFFF1F4F8),
+                        alignment: Alignment.center,
+                        child: const CircularProgressIndicator(strokeWidth: 2)),
+                    errorWidget: (_, __, ___) => Container(
+                      color: const Color(0xFFF1F4F8),
+                      child: const Center(
+                        child: Icon(LucideIcons.imageOff,
+                            size: 48, color: Colors.grey),
+                      ),
                     ),
                   ),
                 ),
@@ -80,24 +90,32 @@ class _IssueDetailScreenState extends State<IssueDetailScreen> {
                       Expanded(
                         child: Text(
                           issue.title ?? 'Untitled Issue',
-                          style: GoogleFonts.inter(
+                          style: GoogleFonts.plusJakartaSans(
                               fontSize: 22, fontWeight: FontWeight.w700),
                         ),
                       ),
                       Container(
                         padding: const EdgeInsets.symmetric(
-                            horizontal: 14, vertical: 8),
+                            horizontal: 12, vertical: 7),
                         decoration: BoxDecoration(
-                          color: issue.statusColor,
+                          color: issue.statusColor.withValues(alpha: 0.12),
                           borderRadius: BorderRadius.circular(20),
                         ),
-                        child: Text(
-                          issue.status ?? 'Unknown',
-                          style: GoogleFonts.inter(
-                            color: Colors.white,
-                            fontWeight: FontWeight.w600,
-                            fontSize: 13,
-                          ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(LucideIcons.circleDot,
+                                size: 12, color: issue.statusColor),
+                            const SizedBox(width: 6),
+                            Text(
+                              issue.status ?? 'Unknown',
+                              style: GoogleFonts.plusJakartaSans(
+                                color: issue.statusColor,
+                                fontWeight: FontWeight.w700,
+                                fontSize: 12,
+                              ),
+                            ),
+                          ],
                         ),
                       ),
                     ],
@@ -105,53 +123,67 @@ class _IssueDetailScreenState extends State<IssueDetailScreen> {
 
                   const SizedBox(height: 20),
 
-                  // Info Grid
-                  _InfoTile(
-                    icon: Icons.category_outlined,
-                    label: 'Issue Type',
-                    value: issue.displayIssueType,
+                  Container(
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(20),
+                      border: Border.all(color: const Color(0xFFE8ECF2)),
+                    ),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 16, vertical: 8),
+                      child: Column(
+                        children: [
+                          _InfoTile(
+                            icon: LucideIcons.tag,
+                            label: 'Issue Type',
+                            value: issue.displayIssueType,
+                          ),
+                          _InfoTile(
+                            icon: LucideIcons.building2,
+                            label: 'Department',
+                            value: issue.assignedDepartment ?? 'Unassigned',
+                          ),
+                          _InfoTile(
+                            icon: LucideIcons.triangleAlert,
+                            label: 'Priority',
+                            value: issue.priority ?? 'Normal',
+                          ),
+                          if (issue.severityLabel != null)
+                            _InfoTile(
+                              icon: LucideIcons.shieldAlert,
+                              label: 'Severity',
+                              value:
+                                  '${issue.severityLabel} (${issue.severityScore ?? 0}/10)',
+                            ),
+                          if (issue.address != null)
+                            _InfoTile(
+                              icon: LucideIcons.mapPin,
+                              label: 'Location',
+                              value: issue.address!,
+                            ),
+                          if (issue.latitude != null && issue.longitude != null)
+                            _InfoTile(
+                              icon: LucideIcons.crosshair,
+                              label: 'GPS',
+                              value: '${issue.latitude}, ${issue.longitude}',
+                            ),
+                          if (issue.createdAt != null)
+                            _InfoTile(
+                              icon: LucideIcons.clock3,
+                              label: 'Reported',
+                              value: _formatDate(issue.createdAt!),
+                            ),
+                        ],
+                      ),
+                    ),
                   ),
-                  _InfoTile(
-                    icon: Icons.business,
-                    label: 'Department',
-                    value: issue.assignedDepartment ?? 'Unassigned',
-                  ),
-                  _InfoTile(
-                    icon: Icons.priority_high,
-                    label: 'Priority',
-                    value: issue.priority ?? 'Normal',
-                  ),
-                  if (issue.severityLabel != null)
-                    _InfoTile(
-                      icon: Icons.warning_amber_outlined,
-                      label: 'Severity',
-                      value:
-                          '${issue.severityLabel} (${issue.severityScore ?? 0}/10)',
-                    ),
-                  if (issue.address != null)
-                    _InfoTile(
-                      icon: Icons.location_on_outlined,
-                      label: 'Location',
-                      value: issue.address!,
-                    ),
-                  if (issue.latitude != null && issue.longitude != null)
-                    _InfoTile(
-                      icon: Icons.gps_fixed,
-                      label: 'GPS',
-                      value: '${issue.latitude}, ${issue.longitude}',
-                    ),
-                  if (issue.createdAt != null)
-                    _InfoTile(
-                      icon: Icons.access_time,
-                      label: 'Reported',
-                      value: _formatDate(issue.createdAt!),
-                    ),
 
                   // Description
                   const SizedBox(height: 20),
                   Text(
                     'Description',
-                    style: GoogleFonts.inter(
+                    style: GoogleFonts.plusJakartaSans(
                         fontSize: 16, fontWeight: FontWeight.w600),
                   ),
                   const SizedBox(height: 8),
@@ -165,7 +197,7 @@ class _IssueDetailScreenState extends State<IssueDetailScreen> {
                     ),
                     child: Text(
                       issue.description ?? 'No description provided',
-                      style: GoogleFonts.inter(
+                      style: GoogleFonts.plusJakartaSans(
                           fontSize: 14,
                           height: 1.6,
                           color: Colors.grey.shade700),
@@ -182,7 +214,7 @@ class _IssueDetailScreenState extends State<IssueDetailScreen> {
                     const SizedBox(height: 20),
                     Text(
                       'Admin Remarks',
-                      style: GoogleFonts.inter(
+                      style: GoogleFonts.plusJakartaSans(
                           fontSize: 16, fontWeight: FontWeight.w600),
                     ),
                     const SizedBox(height: 8),
@@ -197,13 +229,13 @@ class _IssueDetailScreenState extends State<IssueDetailScreen> {
                       child: Row(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Icon(Icons.admin_panel_settings,
+                          Icon(LucideIcons.shieldCheck,
                               size: 20, color: Colors.blue.shade700),
                           const SizedBox(width: 8),
                           Expanded(
                             child: Text(
                               issue.adminRemarks!,
-                              style: GoogleFonts.inter(
+                              style: GoogleFonts.plusJakartaSans(
                                   fontSize: 14, color: Colors.blue.shade800),
                             ),
                           ),
@@ -218,7 +250,7 @@ class _IssueDetailScreenState extends State<IssueDetailScreen> {
                     const SizedBox(height: 24),
                     Text(
                       'Status Timeline',
-                      style: GoogleFonts.inter(
+                      style: GoogleFonts.plusJakartaSans(
                           fontSize: 16, fontWeight: FontWeight.w600),
                     ),
                     const SizedBox(height: 12),
@@ -269,14 +301,14 @@ class _IssueDetailScreenState extends State<IssueDetailScreen> {
             Row(
               children: [
                 Icon(
-                  hasError ? Icons.error_outline : Icons.auto_awesome,
+                  hasError ? LucideIcons.info : LucideIcons.sparkles,
                   size: 20,
                   color: hasError ? Colors.red : Colors.purple.shade700,
                 ),
                 const SizedBox(width: 8),
                 Text(
                   hasError ? 'AI Summary Error' : '🤖 AI Inspection Summary',
-                  style: GoogleFonts.inter(
+                  style: GoogleFonts.plusJakartaSans(
                     fontWeight: FontWeight.w600,
                     fontSize: 15,
                     color: hasError ? Colors.red : Colors.purple.shade800,
@@ -291,7 +323,7 @@ class _IssueDetailScreenState extends State<IssueDetailScreen> {
                   : _aiSummary!['summary']?.toString() ??
                       _aiSummary!['inspection_summary']?.toString() ??
                       _aiSummary.toString(),
-              style: GoogleFonts.inter(
+              style: GoogleFonts.plusJakartaSans(
                 fontSize: 14,
                 height: 1.5,
                 color: hasError ? Colors.red.shade700 : Colors.grey.shade800,
@@ -301,7 +333,7 @@ class _IssueDetailScreenState extends State<IssueDetailScreen> {
               const SizedBox(height: 10),
               Text(
                 '💡 ${_aiSummary!['recommendation']}',
-                style: GoogleFonts.inter(
+                style: GoogleFonts.plusJakartaSans(
                   fontSize: 13,
                   fontStyle: FontStyle.italic,
                   color: Colors.purple.shade600,
@@ -323,10 +355,10 @@ class _IssueDetailScreenState extends State<IssueDetailScreen> {
                 width: 18,
                 height: 18,
                 child: CircularProgressIndicator(strokeWidth: 2))
-            : const Icon(Icons.auto_awesome),
+            : const Icon(LucideIcons.sparkles),
         label: Text(
           _loadingSummary ? 'Generating AI Summary...' : '🤖 Get AI Summary',
-          style: GoogleFonts.inter(fontWeight: FontWeight.w600),
+          style: GoogleFonts.plusJakartaSans(fontWeight: FontWeight.w600),
         ),
         style: OutlinedButton.styleFrom(
           foregroundColor: Colors.purple.shade700,
@@ -368,12 +400,12 @@ class _InfoTile extends StatelessWidget {
           SizedBox(
             width: 90,
             child: Text(label,
-                style: GoogleFonts.inter(
+                style: GoogleFonts.plusJakartaSans(
                     fontSize: 13, color: Colors.grey.shade500)),
           ),
           Expanded(
             child: Text(value,
-                style: GoogleFonts.inter(
+                style: GoogleFonts.plusJakartaSans(
                     fontSize: 14, fontWeight: FontWeight.w500)),
           ),
         ],
@@ -462,26 +494,26 @@ class _TimelineItem extends StatelessWidget {
                 children: [
                   Text(
                     statusText,
-                    style: GoogleFonts.inter(
+                    style: GoogleFonts.plusJakartaSans(
                         fontWeight: FontWeight.w600, fontSize: 14),
                   ),
                   if (entry.changedBy != null)
                     Text(
                       'by ${entry.changedBy}',
                       style:
-                          GoogleFonts.inter(fontSize: 12, color: Colors.grey),
+                          GoogleFonts.plusJakartaSans(fontSize: 12, color: Colors.grey),
                     ),
                   if (dateStr.isNotEmpty)
                     Text(
                       dateStr,
-                      style: GoogleFonts.inter(
+                      style: GoogleFonts.plusJakartaSans(
                           fontSize: 11, color: Colors.grey.shade400),
                     ),
                   if (entry.comment != null && entry.comment!.isNotEmpty) ...[
                     const SizedBox(height: 4),
                     Text(
                       entry.comment!,
-                      style: GoogleFonts.inter(
+                      style: GoogleFonts.plusJakartaSans(
                           fontSize: 13, color: Colors.grey.shade600),
                     ),
                   ],

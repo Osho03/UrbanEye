@@ -30,7 +30,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
     _enabled = u?.notificationsEnabled ?? true;
     _statusUpdates = u?.notifyStatusUpdates ?? true;
     _digest = u?.notifyDigest ?? false;
-    NotificationService.instance.start();
+    if (_enabled) NotificationService.instance.start();
     _load();
   }
 
@@ -150,19 +150,28 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
             const SizedBox(height: 16),
             SwitchListTile(
               value: _enabled,
-              onChanged: (v) => setState(() => _enabled = v),
+              onChanged: (v) {
+                setState(() => _enabled = v);
+                _persist();
+              },
               title: const Text('Enable notifications'),
               subtitle: const Text('Master switch for all alerts'),
             ),
             SwitchListTile(
               value: _statusUpdates,
-              onChanged: (v) => setState(() => _statusUpdates = v),
+              onChanged: (v) {
+                setState(() => _statusUpdates = v);
+                _persist();
+              },
               title: const Text('Status update alerts'),
               subtitle: const Text('When a report moves to in progress / resolved'),
             ),
             SwitchListTile(
               value: _digest,
-              onChanged: (v) => setState(() => _digest = v),
+              onChanged: (v) {
+                setState(() => _digest = v);
+                _persist();
+              },
               title: const Text('Weekly summary'),
               subtitle: const Text('Digest of your city impact each week'),
             ),

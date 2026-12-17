@@ -2,6 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:cached_network_image/cached_network_image.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:flutter_animate/flutter_animate.dart';
 import '../services/auth_service.dart';
 import '../services/api_service.dart';
 import 'personal_info_screen.dart';
@@ -96,7 +99,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
         ),
         title: Text(
           'Profile Settings',
-          style: GoogleFonts.inter(color: Colors.black87, fontWeight: FontWeight.w700, fontSize: 18),
+          style: GoogleFonts.plusJakartaSans(color: Colors.black87, fontWeight: FontWeight.w700, fontSize: 18),
         ),
       ),
       body: SingleChildScrollView(
@@ -112,21 +115,49 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     tag: 'profile_photo',
                     child: Container(
                       padding: const EdgeInsets.all(4),
-                      decoration: BoxDecoration(
+                      decoration: const BoxDecoration(
                         shape: BoxShape.circle,
-                        border: Border.all(color: const Color(0xFF4285F4).withValues(alpha: 0.2), width: 1),
+                        gradient: LinearGradient(
+                          colors: [
+                            Color(0xFFF9CE34),
+                            Color(0xFFEE2A7B),
+                            Color(0xFF6228D7)
+                          ],
+                          begin: Alignment.topLeft,
+                          end: Alignment.bottomRight,
+                        ),
                       ),
-                      child: CircleAvatar(
-                        radius: 60,
-                        backgroundColor: const Color(0xFFF8F9FE),
-                        backgroundImage: auth.currentUser?.profilePhoto != null 
-                          ? NetworkImage(auth.currentUser!.profilePhoto!.startsWith('http') 
-                              ? auth.currentUser!.profilePhoto! 
-                              : ApiService.getImageUrl(auth.currentUser!.profilePhoto))
-                          : null,
-                        child: auth.currentUser?.profilePhoto == null 
-                          ? const Icon(Icons.person, size: 60, color: Color(0xFF4285F4))
-                          : null,
+                      child: Container(
+                        padding: const EdgeInsets.all(3),
+                        decoration: const BoxDecoration(
+                          color: Colors.white,
+                          shape: BoxShape.circle,
+                        ),
+                        child: CircleAvatar(
+                          radius: 58,
+                          backgroundColor: const Color(0xFFEDF2F9),
+                          child: auth.currentUser?.profilePhoto != null
+                              ? ClipOval(
+                                  child: CachedNetworkImage(
+                                    imageUrl: auth.currentUser!.profilePhoto!.startsWith('http')
+                                        ? auth.currentUser!.profilePhoto!
+                                        : ApiService.getImageUrl(auth.currentUser!.profilePhoto),
+                                    width: 116,
+                                    height: 116,
+                                    fit: BoxFit.cover,
+                                    placeholder: (context, url) => const Center(
+                                      child: CircularProgressIndicator(strokeWidth: 2),
+                                    ),
+                                    errorWidget: (context, url, error) => const Icon(
+                                      LucideIcons.circleUserRound,
+                                      size: 56,
+                                      color: Color(0xFF1565C0),
+                                    ),
+                                  ),
+                                )
+                              : const Icon(LucideIcons.circleUserRound,
+                                  size: 56, color: Color(0xFF1565C0)),
+                        ),
                       ),
                     ),
                   ),
@@ -136,44 +167,99 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     child: GestureDetector(
                       onTap: _pickAndUploadPhoto,
                       child: Container(
-                        padding: const EdgeInsets.all(8),
-                        decoration: const BoxDecoration(
-                          color: Color(0xFF4285F4),
+                        padding: const EdgeInsets.all(9),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFF1565C0),
                           shape: BoxShape.circle,
-                          boxShadow: [BoxShadow(color: Colors.black12, blurRadius: 10)],
+                          border: Border.all(color: Colors.white, width: 3),
+                          boxShadow: const [
+                            BoxShadow(color: Colors.black12, blurRadius: 10)
+                          ],
                         ),
-                        child: const Icon(Icons.camera_alt_rounded, color: Colors.white, size: 20),
+                        child: const Icon(LucideIcons.camera,
+                            color: Colors.white, size: 19),
                       ),
                     ),
                   ),
                 ],
               ),
-            ),
-            const SizedBox(height: 24),
+            )
+                .animate()
+                .fadeIn(duration: 400.ms)
+                .slideY(begin: -0.05, end: 0),
+            const SizedBox(height: 20),
             Text(
               auth.userName,
-              style: GoogleFonts.inter(fontSize: 24, fontWeight: FontWeight.w800, color: const Color(0xFF202124)),
+              style: GoogleFonts.plusJakartaSans(
+                  fontSize: 22,
+                  fontWeight: FontWeight.w800,
+                  color: const Color(0xFF202124)),
             ),
+            const SizedBox(height: 4),
             Text(
               auth.userEmail,
-              style: GoogleFonts.inter(fontSize: 14, color: const Color(0xFF5F6368), fontWeight: FontWeight.w500),
+              style: GoogleFonts.plusJakartaSans(
+                  fontSize: 13,
+                  color: const Color(0xFF6B7280),
+                  fontWeight: FontWeight.w500),
+            ),
+            const SizedBox(height: 10),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+              decoration: BoxDecoration(
+                color: const Color(0xFFE8F0FE),
+                borderRadius: BorderRadius.circular(20),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Icon(LucideIcons.shieldCheck,
+                      size: 12, color: Color(0xFF1565C0)),
+                  const SizedBox(width: 5),
+                  Text(
+                    'Citizen',
+                    style: GoogleFonts.plusJakartaSans(
+                        fontSize: 11,
+                        fontWeight: FontWeight.w700,
+                        color: const Color(0xFF1565C0)),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 28),
+
+            Container(
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(20),
+                border: Border.all(color: const Color(0xFFE8ECF2)),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: 0.04),
+                    blurRadius: 12,
+                    offset: const Offset(0, 4),
+                  ),
+                ],
+              ),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 18),
+                child: Row(
+                  children: [
+                    _buildStatItem('Reports', _reportCount.toString()),
+                    Container(width: 1, height: 32, color: const Color(0xFFE8ECF2)),
+                    _buildStatItem('Accuracy', '94%'),
+                    Container(width: 1, height: 32, color: const Color(0xFFE8ECF2)),
+                    _buildStatItem('Rank', '#12'),
+                  ],
+                ),
+              ),
             ),
             const SizedBox(height: 32),
-
-            // User Stats Row
-            Row(
-              children: [
-                _buildStatItem('Reports', _reportCount.toString()),
-                _buildStatItem('Accuracy', '94%'),
-                _buildStatItem('Rank', '#12'),
-              ],
-            ),
-            const SizedBox(height: 40),
 
             // Settings Group
             _buildSectionHeader('Account Settings'),
             _buildSettingTile(
-              icon: Icons.person_outline_rounded,
+              icon: LucideIcons.circleUserRound,
               title: 'Personal Information',
               onTap: () => Navigator.push(
                 context,
@@ -181,7 +267,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
               ),
             ),
             _buildSettingTile(
-              icon: Icons.notifications_none_rounded,
+              icon: LucideIcons.bell,
               title: 'Notifications',
               onTap: () => Navigator.push(
                 context,
@@ -189,7 +275,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
               ),
             ),
             _buildSettingTile(
-              icon: Icons.security_rounded,
+              icon: LucideIcons.shieldCheck,
               title: 'Privacy & Security',
               onTap: () => Navigator.push(
                 context,
@@ -200,12 +286,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
             const SizedBox(height: 24),
             _buildSectionHeader('System'),
             _buildSettingTile(
-              icon: Icons.dns_outlined,
+              icon: LucideIcons.server,
               title: 'Backend Configuration',
               onTap: () => _showServerConfig(context),
             ),
             _buildSettingTile(
-              icon: Icons.info_outline_rounded,
+              icon: LucideIcons.info,
               title: 'About UrbanEye',
               onTap: () => Navigator.push(
                 context,
@@ -217,16 +303,26 @@ class _ProfileScreenState extends State<ProfileScreen> {
             // Logout
             SizedBox(
               width: double.infinity,
-              child: TextButton(
+              child: OutlinedButton.icon(
                 onPressed: () async {
                   await auth.logout();
-                  if (context.mounted) Navigator.pushReplacementNamed(context, '/login');
+                  if (context.mounted) {
+                    Navigator.pushReplacementNamed(context, '/login');
+                  }
                 },
-                style: TextButton.styleFrom(
-                  padding: const EdgeInsets.symmetric(vertical: 16),
-                  foregroundColor: Colors.redAccent,
+                icon: const Icon(LucideIcons.logOut, size: 18),
+                label: Text(
+                  'Sign Out',
+                  style: GoogleFonts.plusJakartaSans(fontWeight: FontWeight.w700),
                 ),
-                child: const Text('Sign Out', style: TextStyle(fontWeight: FontWeight.bold)),
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: Colors.redAccent,
+                  side: const BorderSide(color: Color(0xFFFFCDD2)),
+                  backgroundColor: const Color(0xFFFFF5F5),
+                  padding: const EdgeInsets.symmetric(vertical: 15),
+                  shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(16)),
+                ),
               ),
             ),
             const SizedBox(height: 40),
@@ -240,9 +336,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
     return Expanded(
       child: Column(
         children: [
-          Text(value, style: GoogleFonts.inter(fontSize: 18, fontWeight: FontWeight.w800, color: const Color(0xFF202124))),
+          Text(value, style: GoogleFonts.plusJakartaSans(fontSize: 18, fontWeight: FontWeight.w800, color: const Color(0xFF202124))),
           const SizedBox(height: 4),
-          Text(label, style: GoogleFonts.inter(fontSize: 12, color: const Color(0xFF5F6368), fontWeight: FontWeight.w600)),
+          Text(label, style: GoogleFonts.plusJakartaSans(fontSize: 12, color: const Color(0xFF5F6368), fontWeight: FontWeight.w600)),
         ],
       ),
     );
@@ -255,7 +351,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
         alignment: Alignment.centerLeft,
         child: Text(
           title,
-          style: GoogleFonts.inter(fontSize: 13, fontWeight: FontWeight.w700, color: const Color(0xFF5F6368), letterSpacing: 0.5),
+          style: GoogleFonts.plusJakartaSans(fontSize: 13, fontWeight: FontWeight.w700, color: const Color(0xFF5F6368), letterSpacing: 0.5),
         ),
       ),
     );
@@ -263,15 +359,36 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
   Widget _buildSettingTile({required IconData icon, required String title, required VoidCallback onTap}) {
     return Padding(
-      padding: const EdgeInsets.only(bottom: 12),
-      child: ListTile(
-        onTap: onTap,
-        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-        tileColor: const Color(0xFFF8F9FE),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        leading: Icon(icon, color: const Color(0xFF202124), size: 22),
-        title: Text(title, style: GoogleFonts.inter(fontSize: 15, fontWeight: FontWeight.w600, color: const Color(0xFF202124))),
-        trailing: const Icon(Icons.arrow_forward_ios_rounded, size: 14, color: Colors.grey),
+      padding: const EdgeInsets.only(bottom: 10),
+      child: Container(
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(18),
+          border: Border.all(color: const Color(0xFFE8ECF2)),
+        ),
+        child: ListTile(
+          onTap: onTap,
+          minLeadingWidth: 44,
+          contentPadding:
+              const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+          leading: Container(
+            padding: const EdgeInsets.all(9),
+            decoration: BoxDecoration(
+              color: const Color(0xFFE8F0FE),
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: Icon(icon, color: const Color(0xFF1565C0), size: 19),
+          ),
+          title: Text(
+            title,
+            style: GoogleFonts.plusJakartaSans(
+                fontSize: 14,
+                fontWeight: FontWeight.w600,
+                color: const Color(0xFF202124)),
+          ),
+          trailing: const Icon(LucideIcons.chevronRight,
+              size: 17, color: Color(0xFF9AA4B2)),
+        ),
       ),
     );
   }

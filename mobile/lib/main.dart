@@ -13,6 +13,7 @@ import 'screens/my_reports_screen.dart';
 import 'screens/map_screen.dart';
 import 'screens/profile_screen.dart';
 import 'screens/chatbot_screen.dart';
+import 'screens/notifications_screen.dart';
 import 'services/notification_service.dart';
 import 'services/fcm_service.dart';
 
@@ -86,6 +87,7 @@ class UrbanEyeApp extends StatelessWidget {
         '/map': (_) => const MapScreen(),
         '/profile': (_) => const ProfileScreen(),
         '/chatbot': (_) => const ChatbotScreen(),
+        '/notifications': (_) => const NotificationsScreen(),
       },
     );
   }
@@ -102,13 +104,13 @@ class UrbanEyeApp extends StatelessWidget {
         secondary: secondaryColor,
         brightness: Brightness.light,
       ),
-      textTheme: GoogleFonts.interTextTheme(),
+      textTheme: GoogleFonts.plusJakartaSansTextTheme(),
       appBarTheme: AppBarTheme(
         centerTitle: true,
         elevation: 0,
         backgroundColor: primaryColor,
         foregroundColor: Colors.white,
-        titleTextStyle: GoogleFonts.inter(
+        titleTextStyle: GoogleFonts.plusJakartaSans(
           fontSize: 20,
           fontWeight: FontWeight.w600,
           color: Colors.white,
@@ -122,7 +124,7 @@ class UrbanEyeApp extends StatelessWidget {
           shape:
               RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
           textStyle:
-              GoogleFonts.inter(fontSize: 16, fontWeight: FontWeight.w600),
+              GoogleFonts.plusJakartaSans(fontSize: 16, fontWeight: FontWeight.w600),
         ),
       ),
       inputDecorationTheme: InputDecorationTheme(

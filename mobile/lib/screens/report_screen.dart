@@ -14,6 +14,8 @@ import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:provider/provider.dart';
 import 'package:permission_handler/permission_handler.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:confetti/confetti.dart';
 import '../services/auth_service.dart';
 import '../services/api_service.dart';
 
@@ -53,6 +55,10 @@ class _ReportScreenState extends State<ReportScreen> {
   // Submit state
   bool _isSubmitting = false;
 
+  int _step = 0;
+  final ConfettiController _confettiController =
+      ConfettiController(duration: const Duration(seconds: 2));
+
   final ImagePicker _picker = ImagePicker();
 
   @override
@@ -67,6 +73,7 @@ class _ReportScreenState extends State<ReportScreen> {
     _titleController.dispose();
     _descriptionController.dispose();
     _cameraController?.dispose();
+    _confettiController.dispose();
     super.dispose();
   }
 
@@ -271,6 +278,7 @@ class _ReportScreenState extends State<ReportScreen> {
       setState(() => _isSubmitting = false);
 
       if (result['message'] != null || result['issue_type'] != null) {
+        _confettiController.play();
         _showAIInsightDialog(result);
       } else {
         _showError(result['error'] ?? 'Failed to submit report');
@@ -319,11 +327,11 @@ void _showAIInsightDialog(Map<String, dynamic> result) {
             children: [
               Row(
                 children: [
-                  const Icon(Icons.smart_toy,
+                  const Icon(LucideIcons.bot,
                       color: Colors.cyanAccent, size: 24),
                   const SizedBox(width: 8),
                   Text('SYSTEM ANALYSIS',
-                      style: GoogleFonts.inter(
+                      style: GoogleFonts.plusJakartaSans(
                         color: Colors.cyanAccent,
                         fontSize: 16,
                         fontWeight: FontWeight.w700,
@@ -368,7 +376,7 @@ void _showAIInsightDialog(Map<String, dynamic> result) {
                             color: Colors.greenAccent, shape: BoxShape.circle)),
                     const SizedBox(width: 8),
                     Text('ACTION AUTHORIZED',
-                        style: GoogleFonts.inter(
+                        style: GoogleFonts.plusJakartaSans(
                           color: Colors.greenAccent,
                           fontSize: 12,
                           fontWeight: FontWeight.w600,
@@ -444,70 +452,159 @@ void _showAIInsightDialog(Map<String, dynamic> result) {
 
   @override
   Widget build(BuildContext context) {
+    const labels = ['Location', 'Photo', 'Details'];
     return Scaffold(
-      backgroundColor: const Color(0xFFF0F4FF),
+      backgroundColor: Colors.white,
       appBar: AppBar(
-        title: Column(
-          children: [
-            Text('UrbanEye Assistant',
-                style: GoogleFonts.inter(
-                    fontSize: 20, fontWeight: FontWeight.w700)),
-            Text('AI-Powered Civic Reporting',
-                style: GoogleFonts.inter(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w400,
-                    color: Colors.white70)),
-          ],
-        ),
+        title: const Text('Report an Issue'),
         centerTitle: true,
       ),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(16),
-        child: Form(
-          key: _formKey,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              // =============== 1. MAP + ADDRESS (TOP) ===============
-              _buildMapContainer(),
-
-              const SizedBox(height: 16),
-
-              // =============== 2. CAMERA / UPLOAD TOGGLE ===============
-              _buildToggleSwitch(),
-
-              const SizedBox(height: 16),
-
-              // =============== 3. IMAGE / CAMERA AREA ===============
-              _buildCameraOrPreviewArea(),
-
-              const SizedBox(height: 20),
-
-              // =============== 4. FORM FIELDS ===============
-              _buildTextField(
-                  controller: _titleController,
-                  hint: 'Issue Title (Auto-generated if empty)',
-                  icon: Icons.title),
-              const SizedBox(height: 12),
-              _buildDescriptionArea(),
-
-              if (_isListening)
-                Padding(
-                  padding: const EdgeInsets.only(top: 6),
-                  child: Text('🎤 Listening... speak now',
-                      style:
-                          GoogleFonts.inter(color: Colors.red, fontSize: 13)),
+      body: Stack(
+        children: [
+          Positioned.fill(
+            child: Column(
+              children: [
+                _buildStepProgress(labels[_step]),
+                Expanded(
+                  child: SingleChildScrollView(
+                    padding: const EdgeInsets.all(16),
+                    child: Form(
+                      key: _formKey,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          if (_step == 0) _buildMapContainer(),
+                          if (_step == 1) ...[
+                            _buildToggleSwitch(),
+                            const SizedBox(height: 16),
+                            _buildCameraOrPreviewArea(),
+                          ],
+                          if (_step == 2) ...[
+                            _buildTextField(
+                              controller: _titleController,
+                              hint: 'Issue title (auto-generated if empty)',
+                              icon: LucideIcons.heading,
+                            ),
+                            const SizedBox(height: 12),
+                            _buildDescriptionArea(),
+                            if (_isListening)
+                              Padding(
+                                padding: const EdgeInsets.only(top: 6),
+                                child: Row(
+                                  children: [
+                                    const Icon(LucideIcons.mic,
+                                        size: 16, color: Colors.red),
+                                    const SizedBox(width: 6),
+                                    Text(
+                                      'Listening… speak now',
+                                      style: GoogleFonts.plusJakartaSans(
+                                          color: Colors.red, fontSize: 13),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                          ],
+                          const SizedBox(height: 16),
+                        ],
+                      ),
+                    ),
+                  ),
                 ),
+                _buildStepActions(),
+              ],
+            ),
+          ),
+          Align(
+            alignment: Alignment.center,
+            child: ConfettiWidget(
+              confettiController: _confettiController,
+              blastDirectionality: BlastDirectionality.explosive,
+              shouldLoop: false,
+              numberOfParticles: 30,
+              gravity: 0.2,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 
-              const SizedBox(height: 24),
-
-              // =============== 5. SUBMIT BUTTON ===============
-              _buildSubmitButton(),
-
-              const SizedBox(height: 20),
+  Widget _buildStepProgress(String label) {
+    return Container(
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 10),
+      color: Colors.white,
+      child: Column(
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(
+                'Step ${_step + 1} of 3',
+                style: GoogleFonts.plusJakartaSans(
+                    fontSize: 12,
+                    color: const Color(0xFF6B7280),
+                    fontWeight: FontWeight.w600),
+              ),
+              Text(
+                label,
+                style: GoogleFonts.plusJakartaSans(
+                    fontSize: 14,
+                    color: const Color(0xFF1565C0),
+                    fontWeight: FontWeight.w700),
+              ),
             ],
           ),
-        ),
+          const SizedBox(height: 8),
+          LinearProgressIndicator(
+            value: (_step + 1) / 3,
+            minHeight: 4,
+            color: const Color(0xFF1565C0),
+            backgroundColor: const Color(0xFFE8EEF7),
+            borderRadius: BorderRadius.circular(4),
+          ),
+        ],
+      ),
+    );
+  }
+
+  bool get _canAdvance =>
+      (_step == 0 && _latitude != null) ||
+      (_step == 1 && _imageBytes != null);
+
+  Widget _buildStepActions() {
+    return Container(
+      padding: const EdgeInsets.fromLTRB(16, 10, 16, 18),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.06),
+            blurRadius: 12,
+            offset: const Offset(0, -4),
+          ),
+        ],
+      ),
+      child: Row(
+        children: [
+          if (_step > 0)
+            Expanded(
+              child: OutlinedButton.icon(
+                onPressed: () => setState(() => _step--),
+                icon: const Icon(LucideIcons.arrowLeft, size: 18),
+                label: const Text('Back'),
+              ),
+            ),
+          if (_step > 0) const SizedBox(width: 12),
+          Expanded(
+            child: _step < 2
+                ? ElevatedButton.icon(
+                    onPressed: _canAdvance ? () => setState(() => _step++) : null,
+                    icon: const Icon(LucideIcons.arrowRight, size: 18),
+                    label: const Text('Next'),
+                  )
+                : _buildSubmitButton(),
+          ),
+        ],
       ),
     );
   }
@@ -517,7 +614,7 @@ void _showAIInsightDialog(Map<String, dynamic> result) {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0xFF4CAF50), width: 2),
+        border: Border.all(color: const Color(0xFF1565C0), width: 2),
         boxShadow: [
           BoxShadow(
               color: Colors.black.withValues(alpha: 0.05),
@@ -531,7 +628,7 @@ void _showAIInsightDialog(Map<String, dynamic> result) {
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
             child: Row(
               children: [
-                const Icon(Icons.location_on, color: Colors.red, size: 18),
+                const Icon(LucideIcons.mapPin, color: Colors.red, size: 18),
                 const SizedBox(width: 6),
                 Expanded(
                   child: _isCapturingLocation
@@ -545,7 +642,7 @@ void _showAIInsightDialog(Map<String, dynamic> result) {
                 ),
                 IconButton(
                     onPressed: _captureLocation,
-                    icon: const Icon(Icons.my_location, size: 18)),
+                    icon: const Icon(LucideIcons.locateFixed, size: 18)),
               ],
             ),
           ),
@@ -578,7 +675,7 @@ void _showAIInsightDialog(Map<String, dynamic> result) {
                               ),
                               width: 40,
                               height: 40,
-                              child: const Icon(Icons.location_pin,
+                              child: const Icon(LucideIcons.mapPin,
                                   color: Colors.blue, size: 40),
                             ),
                           ],
@@ -600,9 +697,9 @@ void _showAIInsightDialog(Map<String, dynamic> result) {
       padding: const EdgeInsets.all(4),
       child: Row(
         children: [
-          _toggleItem('Camera', Icons.videocam, _isCameraMode,
+          _toggleItem('Camera', LucideIcons.video, _isCameraMode,
               () => setState(() => _isCameraMode = true)),
-          _toggleItem('Upload', Icons.folder_open, !_isCameraMode,
+          _toggleItem('Upload', LucideIcons.folderOpen, !_isCameraMode,
               () => setState(() => _isCameraMode = false)),
         ],
       ),
@@ -684,7 +781,7 @@ void _showAIInsightDialog(Map<String, dynamic> result) {
                   child: FloatingActionButton(
                     onPressed: _captureFromCameraController,
                     backgroundColor: Colors.white,
-                    child: const Icon(Icons.camera_alt, color: Colors.blue),
+                    child: const Icon(LucideIcons.camera, color: Colors.blue),
                   ),
                 ),
               ),
@@ -761,7 +858,7 @@ void _showAIInsightDialog(Map<String, dynamic> result) {
                   ),
                   child: const Row(
                     children: [
-                      Icon(Icons.check_circle,
+                      Icon(LucideIcons.circleCheck,
                           color: Colors.greenAccent, size: 18),
                       SizedBox(width: 8),
                       Text('High Quality Capture ✓',
@@ -784,7 +881,7 @@ void _showAIInsightDialog(Map<String, dynamic> result) {
                     _pickedFile = null;
                     _imageBytes = null;
                   }),
-                  icon: const Icon(Icons.refresh),
+                  icon: const Icon(LucideIcons.refreshCw),
                   label: const Text('Retake Photo'),
                   style: OutlinedButton.styleFrom(
                     padding: const EdgeInsets.symmetric(vertical: 14),
@@ -797,7 +894,7 @@ void _showAIInsightDialog(Map<String, dynamic> result) {
               Expanded(
                 child: ElevatedButton.icon(
                   onPressed: _pickFromGallery,
-                  icon: const Icon(Icons.photo_library),
+                  icon: const Icon(LucideIcons.image),
                   label: const Text('Change File'),
                   style: ElevatedButton.styleFrom(
                     backgroundColor: Colors.blue.shade700,
@@ -829,7 +926,7 @@ void _showAIInsightDialog(Map<String, dynamic> result) {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(Icons.add_photo_alternate_outlined,
+            Icon(LucideIcons.images,
                 size: 64, color: Colors.blue.shade300),
             const SizedBox(height: 12),
             const Text('Upload Evidence',
@@ -867,7 +964,7 @@ void _showAIInsightDialog(Map<String, dynamic> result) {
           ),
           IconButton(
             onPressed: _toggleVoiceInput,
-            icon: Icon(_isListening ? Icons.stop_circle : Icons.mic,
+            icon: Icon(_isListening ? LucideIcons.circleStop : LucideIcons.mic,
                 color: _isListening ? Colors.red : Colors.grey, size: 28),
           ),
         ],
@@ -906,7 +1003,7 @@ void _showAIInsightDialog(Map<String, dynamic> result) {
           ? null
           : _submitReport,
       style: ElevatedButton.styleFrom(
-        backgroundColor: const Color(0xFF4CAF50),
+        backgroundColor: const Color(0xFF1565C0),
         foregroundColor: Colors.white,
         padding: const EdgeInsets.symmetric(vertical: 18),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),

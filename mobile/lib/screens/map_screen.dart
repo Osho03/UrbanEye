@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../services/api_service.dart';
 import '../models/issue_model.dart';
 import 'issue_detail_screen.dart';
@@ -65,20 +66,20 @@ class _MapScreenState extends State<MapScreen> {
               setState(() => _showHotspots = !_showHotspots);
             },
             icon: Icon(
-              Icons.local_fire_department,
+              LucideIcons.flame,
               color: _showHotspots ? Colors.orange : null,
             ),
             tooltip: _showHotspots ? 'Hide Hotspots' : 'Show Hotspots',
           ),
           IconButton(
             onPressed: _loadData,
-            icon: const Icon(Icons.refresh),
+            icon: const Icon(LucideIcons.refreshCw),
           ),
           IconButton(
             onPressed: () {
               _mapController.move(const LatLng(20.5937, 78.9629), 5);
             },
-            icon: const Icon(Icons.zoom_out_map),
+            icon: const Icon(LucideIcons.maximize2),
             tooltip: 'Reset View',
           ),
         ],
@@ -177,10 +178,11 @@ class _MapScreenState extends State<MapScreen> {
             bottom: 16,
             left: 16,
             child: Container(
-              padding: const EdgeInsets.all(12),
+              padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
               decoration: BoxDecoration(
                 color: Colors.white,
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(color: const Color(0xFFE8ECF2)),
                 boxShadow: [
                   BoxShadow(
                       color: Colors.black.withValues(alpha: 0.1), blurRadius: 8),
@@ -191,8 +193,10 @@ class _MapScreenState extends State<MapScreen> {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Text('Legend',
-                      style: GoogleFonts.inter(
-                          fontWeight: FontWeight.w600, fontSize: 12)),
+                      style: GoogleFonts.plusJakartaSans(
+                          fontWeight: FontWeight.w700,
+                          fontSize: 12,
+                          color: const Color(0xFF202124))),
                   const SizedBox(height: 6),
                   const _LegendItem(color: Color(0xFFFFA726), label: 'Pending'),
                   const _LegendItem(color: Color(0xFF42A5F5), label: 'Assigned'),
@@ -222,22 +226,22 @@ class _MapScreenState extends State<MapScreen> {
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const Icon(Icons.pin_drop,
+                  const Icon(LucideIcons.mapPin,
                       size: 16, color: Color(0xFF1565C0)),
                   const SizedBox(width: 4),
                   Text(
                     '${_issues.length} Issues',
-                    style: GoogleFonts.inter(
+                    style: GoogleFonts.plusJakartaSans(
                         fontWeight: FontWeight.w600, fontSize: 13),
                   ),
                   if (_showHotspots && _hotspots.isNotEmpty) ...[
                     const SizedBox(width: 8),
-                    Icon(Icons.local_fire_department,
+                    Icon(LucideIcons.flame,
                         size: 14, color: Colors.orange.shade700),
                     const SizedBox(width: 2),
                     Text(
                       '${_hotspots.length}',
-                      style: GoogleFonts.inter(
+                      style: GoogleFonts.plusJakartaSans(
                           fontWeight: FontWeight.w600,
                           fontSize: 13,
                           color: Colors.orange.shade700),
@@ -283,7 +287,7 @@ class _MapScreenState extends State<MapScreen> {
                 Expanded(
                   child: Text(
                     issue.title ?? 'Untitled',
-                    style: GoogleFonts.inter(
+                    style: GoogleFonts.plusJakartaSans(
                         fontSize: 18, fontWeight: FontWeight.w700),
                   ),
                 ),
@@ -291,15 +295,23 @@ class _MapScreenState extends State<MapScreen> {
                   padding:
                       const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                   decoration: BoxDecoration(
-                    color: issue.statusColor,
+                    color: issue.statusColor.withValues(alpha: 0.12),
                     borderRadius: BorderRadius.circular(20),
                   ),
-                  child: Text(
-                    issue.status ?? '',
-                    style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 12,
-                        fontWeight: FontWeight.w600),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(LucideIcons.circleDot,
+                          size: 11, color: issue.statusColor),
+                      const SizedBox(width: 5),
+                      Text(
+                        issue.status ?? '',
+                        style: GoogleFonts.plusJakartaSans(
+                            color: issue.statusColor,
+                            fontSize: 11,
+                            fontWeight: FontWeight.w700),
+                      ),
+                    ],
                   ),
                 ),
               ],
@@ -307,17 +319,17 @@ class _MapScreenState extends State<MapScreen> {
             const SizedBox(height: 8),
             Row(
               children: [
-                Icon(Icons.category, size: 16, color: Colors.grey.shade500),
+                Icon(LucideIcons.tag, size: 16, color: Colors.grey.shade500),
                 const SizedBox(width: 4),
                 Text(issue.displayIssueType,
-                    style: GoogleFonts.inter(color: Colors.grey.shade600)),
+                    style: GoogleFonts.plusJakartaSans(color: Colors.grey.shade600)),
                 const SizedBox(width: 16),
-                Icon(Icons.business, size: 16, color: Colors.grey.shade500),
+                Icon(LucideIcons.building2, size: 16, color: Colors.grey.shade500),
                 const SizedBox(width: 4),
                 Expanded(
                   child: Text(
                     issue.assignedDepartment ?? 'Unassigned',
-                    style: GoogleFonts.inter(color: Colors.grey.shade600),
+                    style: GoogleFonts.plusJakartaSans(color: Colors.grey.shade600),
                     overflow: TextOverflow.ellipsis,
                   ),
                 ),
@@ -327,13 +339,13 @@ class _MapScreenState extends State<MapScreen> {
               const SizedBox(height: 6),
               Row(
                 children: [
-                  Icon(Icons.location_on,
+                  Icon(LucideIcons.mapPin,
                       size: 16, color: Colors.grey.shade500),
                   const SizedBox(width: 4),
                   Expanded(
                     child: Text(
                       issue.address!,
-                      style: GoogleFonts.inter(
+                      style: GoogleFonts.plusJakartaSans(
                           fontSize: 13, color: Colors.grey.shade600),
                       overflow: TextOverflow.ellipsis,
                     ),
@@ -365,20 +377,20 @@ class _MapScreenState extends State<MapScreen> {
   IconData _getIssueIcon(String? issueType) {
     switch (issueType?.toLowerCase()) {
       case 'pothole':
-        return Icons.warning_amber;
+        return LucideIcons.triangleAlert;
       case 'garbage':
-        return Icons.delete_outline;
+        return LucideIcons.trash2;
       case 'water_leak':
       case 'water leak':
-        return Icons.water_drop;
+        return LucideIcons.droplet;
       case 'streetlight':
-        return Icons.light;
+        return LucideIcons.lightbulb;
       case 'drainage':
-        return Icons.water;
+        return LucideIcons.waves;
       case 'sidewalk_damage':
-        return Icons.directions_walk;
+        return LucideIcons.footprints;
       default:
-        return Icons.report_problem_outlined;
+        return LucideIcons.circleAlert;
     }
   }
 }
@@ -402,7 +414,7 @@ class _LegendItem extends StatelessWidget {
             decoration: BoxDecoration(color: color, shape: BoxShape.circle),
           ),
           const SizedBox(width: 6),
-          Text(label, style: GoogleFonts.inter(fontSize: 11)),
+          Text(label, style: GoogleFonts.plusJakartaSans(fontSize: 11)),
         ],
       ),
     );

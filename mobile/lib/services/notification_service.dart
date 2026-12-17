@@ -26,13 +26,13 @@ class NotificationService {
     channelDescription: 'Alerts when your UrbanEye report status changes',
     importance: Importance.high,
     priority: Priority.high,
-    icon: '@mipmap/ic_launcher',
+    icon: '@mipmap/launcher_icon',
   );
 
   /// Setup the plugin + Android permission. Call once at app start.
   Future<void> init() async {
     const android =
-        AndroidInitializationSettings('@mipmap/ic_launcher');
+        AndroidInitializationSettings('@mipmap/launcher_icon');
     const settings = InitializationSettings(android: android);
     await _plugin.initialize(settings: settings);
 

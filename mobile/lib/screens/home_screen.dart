@@ -2,11 +2,19 @@ import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
+import 'package:shimmer/shimmer.dart';
+import 'package:flutter_animate/flutter_animate.dart';
+import 'package:percent_indicator/percent_indicator.dart';
+import 'package:cached_network_image/cached_network_image.dart';
+import 'package:confetti/confetti.dart';
+import 'package:flutter_svg/flutter_svg.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../services/auth_service.dart';
 import '../services/feature_flag_service.dart';
 import '../services/api_service.dart';
 import '../services/notification_service.dart';
 import '../services/fcm_service.dart';
+import '../widgets/ai_scan_animation.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -21,6 +29,11 @@ class _HomeScreenState extends State<HomeScreen> {
   bool _benchmarkRunning = false;
   Map<String, dynamic> _userImpact = {'total_impact': 0, 'rank': 'Bronze Citizen'};
   bool _isBackendConnected = false;
+  bool _isLoading = true;
+  int _navIndex = 0;
+  String? _previousRank;
+  final ConfettiController _confettiController =
+      ConfettiController(duration: const Duration(seconds: 2));
 
   @override
   void initState() {
@@ -30,7 +43,9 @@ class _HomeScreenState extends State<HomeScreen> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final auth = Provider.of<AuthService>(context, listen: false);
       if (auth.currentUser != null) {
-        NotificationService.instance.start(userId: auth.currentUser!.userId);
+        if (auth.currentUser!.notificationsEnabled) {
+          NotificationService.instance.start(userId: auth.currentUser!.userId);
+        }
         FcmService.instance.registerToken(auth.currentUser!.userId);
       }
     });
@@ -39,10 +54,12 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   void dispose() {
     NotificationService.instance.stop();
+    _confettiController.dispose();
     super.dispose();
   }
 
   Future<void> _loadData() async {
+    if (mounted) setState(() => _isLoading = true);
     try {
       final featureFlags = Provider.of<FeatureFlagService>(context, listen: false);
       final results = await Future.wait([
@@ -69,7 +86,13 @@ class _HomeScreenState extends State<HomeScreen> {
           impact = await ApiService.getUserImpact(auth.currentUser!.userId);
         }
 
+        final String newRank = impact['rank']?.toString() ?? 'Bronze Citizen';
+        if (_previousRank != null && _previousRank != newRank) {
+          _confettiController.play();
+        }
+        _previousRank = newRank;
         setState(() {
+          _isLoading = false;
           _isBackendConnected = connected;
           _stats = stats;
           _modelHealth = modelHealth;
@@ -78,9 +101,12 @@ class _HomeScreenState extends State<HomeScreen> {
         });
       }
     } catch (e) {
-      // Error loading data, silently handled
+      if (mounted) setState(() => _isLoading = false);
     }
   }
+
+  double _num(dynamic value) =>
+      value is num ? value.toDouble() : double.tryParse('$value') ?? 0.0;
 
   bool _readBenchmarkRunning(Map<String, dynamic> health) {
     final b = health['benchmark'];
@@ -121,7 +147,7 @@ class _HomeScreenState extends State<HomeScreen> {
     final auth = Provider.of<AuthService>(context);
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF8F9FE),
+      backgroundColor: const Color(0xFFFFFFFF),
       body: Stack(
         children: [
           // Background Gradient Blobs
@@ -133,7 +159,7 @@ class _HomeScreenState extends State<HomeScreen> {
               height: 300,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: const Color(0xFF4285F4).withValues(alpha: 0.05),
+                color: const Color(0xFF1565C0).withValues(alpha: 0.05),
               ),
             ),
           ),
@@ -149,56 +175,113 @@ class _HomeScreenState extends State<HomeScreen> {
                     padding: const EdgeInsets.fromLTRB(24, 64, 24, 24),
                     child: Row(
                       children: [
-                        Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              'Welcome back,',
-                              style: GoogleFonts.inter(
-                                fontSize: 14,
-                                color: const Color(0xFF5F6368),
-                                fontWeight: FontWeight.w500,
-                              ),
-                            ),
-                            Text(
-                              auth.userName,
-                              style: GoogleFonts.inter(
-                                fontSize: 24,
-                                fontWeight: FontWeight.w800,
-                                color: const Color(0xFF202124),
-                              ),
-                            ),
-                          ],
-                        ),
-                        const Spacer(),
                         GestureDetector(
                           onTap: () => Navigator.pushNamed(context, '/profile'),
                           child: Hero(
                             tag: 'profile_photo',
                             child: Container(
-                              padding: const EdgeInsets.all(2),
+                              padding: const EdgeInsets.all(3),
+                              decoration: const BoxDecoration(
+                                shape: BoxShape.circle,
+                                gradient: LinearGradient(
+                                  colors: [Color(0xFFF9CE34), Color(0xFFEE2A7B), Color(0xFF6228D7)],
+                                  begin: Alignment.topLeft,
+                                  end: Alignment.bottomRight,
+                                ),
+                              ),
+                              child: Container(
+                                padding: const EdgeInsets.all(2),
+                                decoration: const BoxDecoration(
+                                  color: Colors.white,
+                                  shape: BoxShape.circle,
+                                ),
+                                child: CircleAvatar(
+                                  radius: 24,
+                                  backgroundColor: const Color(0xFFF3F4F6),
+                                  child: auth.currentUser?.profilePhoto != null
+                                      ? ClipOval(
+                                          child: CachedNetworkImage(
+                                            imageUrl: auth.currentUser!.profilePhoto!.startsWith('http')
+                                                ? auth.currentUser!.profilePhoto!
+                                                : ApiService.getImageUrl(auth.currentUser!.profilePhoto),
+                                            width: 48,
+                                            height: 48,
+                                            fit: BoxFit.cover,
+                                            placeholder: (context, url) => const Center(
+                                              child: SizedBox(
+                                                width: 18,
+                                                height: 18,
+                                                child: CircularProgressIndicator(strokeWidth: 2),
+                                              ),
+                                            ),
+                                            errorWidget: (context, url, error) => const Icon(
+                                              LucideIcons.circleUserRound,
+                                              color: Color(0xFF1565C0),
+                                            ),
+                                          ),
+                                        )
+                                      : const Icon(LucideIcons.circleUserRound,
+                                          color: Color(0xFF1565C0)),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 14),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                'WELCOME BACK',
+                                style: GoogleFonts.plusJakartaSans(
+                                  fontSize: 11,
+                                  color: const Color(0xFF1565C0),
+                                  fontWeight: FontWeight.w700,
+                                  letterSpacing: 1.6,
+                                ),
+                              ),
+                              const SizedBox(height: 2),
+                              Text(
+                                auth.userName,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: GoogleFonts.plusJakartaSans(
+                                  fontSize: 26,
+                                  fontWeight: FontWeight.w800,
+                                  color: const Color(0xFF202124),
+                                  height: 1.1,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Material(
+                          color: Colors.white,
+                          shape: const CircleBorder(),
+                          elevation: 0,
+                          child: InkWell(
+                            customBorder: const CircleBorder(),
+                            onTap: () => Navigator.pushNamed(context, '/notifications'),
+                            child: Container(
+                              width: 48,
+                              height: 48,
                               decoration: BoxDecoration(
                                 shape: BoxShape.circle,
-                                border: Border.all(color: const Color(0xFF4285F4), width: 2),
+                                border: Border.all(color: const Color(0xFFE5E7EB)),
                               ),
-                              child: CircleAvatar(
-                                radius: 24,
-                                backgroundColor: const Color(0xFFE8F0FE),
-                                backgroundImage: auth.currentUser?.profilePhoto != null
-                                  ? NetworkImage(auth.currentUser!.profilePhoto!.startsWith('http')
-                                      ? auth.currentUser!.profilePhoto!
-                                      : ApiService.getImageUrl(auth.currentUser!.profilePhoto))
-                                  : null,
-                                child: auth.currentUser?.profilePhoto == null
-                                  ? const Icon(Icons.person, color: Color(0xFF4285F4))
-                                  : null,
+                              child: const Icon(
+                                LucideIcons.bell,
+                                color: Color(0xFF202124),
+                                size: 22,
                               ),
                             ),
                           ),
                         ),
                       ],
                     ),
-                  ),
+                  ).animate().fadeIn(duration: 400.ms).slideY(begin: -0.05, end: 0),
                 ),
 
                 // Glassmorphism Stats Section
@@ -217,7 +300,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                 children: [
                                   Text(
                                     'City Health Metrics',
-                                    style: GoogleFonts.inter(
+                                    style: GoogleFonts.plusJakartaSans(
                                       fontWeight: FontWeight.w700,
                                       fontSize: 16,
                                       color: const Color(0xFF202124),
@@ -247,15 +330,19 @@ class _HomeScreenState extends State<HomeScreen> {
                                 ],
                               ),
                               const SizedBox(height: 20),
-                              Row(
-                                children: [
-                                  _buildStatItem('Total', _stats['total']?.toString() ?? '0', const Color(0xFF4285F4)),
-                                  _buildVerticalDivider(),
-                                  _buildStatItem('Pending', _stats['pending']?.toString() ?? '0', const Color(0xFFFBBC04)),
-                                  _buildVerticalDivider(),
-                                  _buildStatItem('Resolved', _stats['resolved']?.toString() ?? '0', const Color(0xFF34A853)),
-                                ],
-                              ),
+                              if (_isLoading)
+                                _buildStatsShimmer()
+                              else
+                                Row(
+                                  mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                                  children: [
+                                    _buildStatRing('Total', _num(_stats['total']).toStringAsFixed(0), const Color(0xFF1565C0), 1.0),
+                                    _buildStatRing('Pending', _num(_stats['pending']).toStringAsFixed(0), const Color(0xFFFBBC04),
+                                        _num(_stats['total']) > 0 ? (_num(_stats['pending']) / _num(_stats['total'])).clamp(0.0, 1.0) : 0.0),
+                                    _buildStatRing('Resolved', _num(_stats['resolved']).toStringAsFixed(0), const Color(0xFF34A853),
+                                        _num(_stats['total']) > 0 ? (_num(_stats['resolved']) / _num(_stats['total'])).clamp(0.0, 1.0) : 0.0),
+                                  ],
+                                ),
                             ],
                           ),
                         ),
@@ -268,14 +355,10 @@ class _HomeScreenState extends State<HomeScreen> {
                 SliverToBoxAdapter(
                   child: Padding(
                     padding: const EdgeInsets.fromLTRB(24, 16, 24, 0),
-                    child: _buildImpactCard(),
-                  ),
-                ),
-                // AI Model Health Card (Self-improving AI)
-                SliverToBoxAdapter(
-                  child: Padding(
-                    padding: const EdgeInsets.fromLTRB(24, 16, 24, 0),
-                    child: _buildModelHealthCard(),
+                    child: (_isLoading ? _buildCardShimmer() : _buildImpactCard())
+                        .animate()
+                        .fadeIn(delay: 240.ms)
+                        .slideY(begin: 0.08, end: 0),
                   ),
                 ),
                 SliverToBoxAdapter(
@@ -283,7 +366,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     padding: const EdgeInsets.fromLTRB(24, 32, 24, 16),
                     child: Text(
                       'Citizen Services',
-                      style: GoogleFonts.inter(
+                      style: GoogleFonts.plusJakartaSans(
                         fontSize: 18,
                         fontWeight: FontWeight.w700,
                         color: const Color(0xFF202124),
@@ -301,30 +384,37 @@ class _HomeScreenState extends State<HomeScreen> {
                     crossAxisSpacing: 16,
                     children: [
                       _buildActionTile(
-                        icon: Icons.add_a_photo_rounded,
-                        title: 'Report Issue',
-                        color: const Color(0xFF4285F4),
+                        icon: LucideIcons.camera,
+                        title: 'Quick Report',
+                        color: const Color(0xFF1565C0),
                         onTap: () => Navigator.pushNamed(context, '/report'),
-                      ),
+                      ).animate().fadeIn(delay: 120.ms).slideY(begin: 0.12, end: 0),
                       _buildActionTile(
-                        icon: Icons.history_rounded,
-                        title: 'My Reports',
-                        color: const Color(0xFF34A853),
-                        onTap: () => Navigator.pushNamed(context, '/my-reports'),
-                      ),
-                      _buildActionTile(
-                        icon: Icons.map_rounded,
-                        title: 'City Map',
-                        color: const Color(0xFFEA4335),
-                        onTap: () => Navigator.pushNamed(context, '/map'),
-                      ),
-                      _buildActionTile(
-                        icon: Icons.auto_awesome_rounded,
-                        title: 'AI Insights',
-                        color: const Color(0xFFFBBC04),
+                        icon: LucideIcons.sparkles,
+                        title: 'AI Assistant',
+                        color: const Color(0xFF7B1FA2),
                         onTap: () => Navigator.pushNamed(context, '/chatbot'),
-                      ),
+                      ).animate().fadeIn(delay: 200.ms).slideY(begin: 0.12, end: 0),
+                      _buildActionTile(
+                        icon: Icons.radar,
+                        title: 'Nearby Issues',
+                        color: const Color(0xFFEA4335),
+                        onTap: _showNearbyIssues,
+                      ).animate().fadeIn(delay: 280.ms).slideY(begin: 0.12, end: 0),
+                      _buildActionTile(
+                        icon: LucideIcons.trophy,
+                        title: 'My Impact',
+                        color: const Color(0xFFF9A825),
+                        onTap: _showMyImpact,
+                      ).animate().fadeIn(delay: 360.ms).slideY(begin: 0.12, end: 0),
                     ],
+                  ),
+                ),
+
+                SliverToBoxAdapter(
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(24, 24, 24, 0),
+                    child: _isLoading ? _buildAiDetectSkeleton() : _buildAiDetectCard(),
                   ),
                 ),
 
@@ -332,13 +422,24 @@ class _HomeScreenState extends State<HomeScreen> {
               ],
             ),
           ),
+          Align(
+            alignment: Alignment.center,
+            child: ConfettiWidget(
+              confettiController: _confettiController,
+              blastDirectionality: BlastDirectionality.explosive,
+              shouldLoop: false,
+              numberOfParticles: 25,
+              gravity: 0.2,
+            ),
+          ),
         ],
       ),
       floatingActionButton: FloatingActionButton.extended(
+        tooltip: 'Open AI assistant',
         onPressed: () => Navigator.pushNamed(context, '/chatbot'),
         backgroundColor: const Color(0xFF202124),
         icon: const Icon(Icons.bolt_rounded, color: Colors.amber),
-        label: Text('Ask AI', style: GoogleFonts.inter(fontWeight: FontWeight.bold, color: Colors.white)),
+        label: Text('Ask AI', style: GoogleFonts.plusJakartaSans(fontWeight: FontWeight.bold, color: Colors.white)),
       ),
       bottomNavigationBar: _buildBottomNav(),
     );
@@ -360,25 +461,26 @@ class _HomeScreenState extends State<HomeScreen> {
             : {};
 
     return _buildGlassCard(
+      pad: 16,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
               Container(
-                padding: const EdgeInsets.all(10),
+                padding: const EdgeInsets.all(8),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF4285F4).withValues(alpha: 0.1),
+                  color: const Color(0xFF1565C0).withValues(alpha: 0.1),
                   shape: BoxShape.circle,
                 ),
                 child: const Icon(Icons.monitor_heart_rounded,
-                    color: Color(0xFF4285F4), size: 20),
+                    color: Color(0xFF1565C0), size: 20),
               ),
               const SizedBox(width: 10),
               Expanded(
                 child: Text(
                   'AI Model Health',
-                  style: GoogleFonts.inter(
+                  style: GoogleFonts.plusJakartaSans(
                     fontWeight: FontWeight.w700,
                     fontSize: 16,
                     color: const Color(0xFF202124),
@@ -391,13 +493,27 @@ class _HomeScreenState extends State<HomeScreen> {
           const SizedBox(height: 16),
 
           if (!hasData)
-            Text(
-              'Model benchmarks unavailable right now.\nPull down to refresh.',
-              style: GoogleFonts.inter(
-                fontSize: 12,
-                color: const Color(0xFF5F6368),
-                height: 1.4,
-              ),
+            Column(
+              children: [
+                Semantics(
+                  label: 'Offline illustration',
+                  child: SizedBox(
+                    width: 72,
+                    height: 72,
+                    child: SvgPicture.asset('assets/images/offline.svg'),
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  'Model benchmarks unavailable right now.\nPull down to refresh.',
+                  textAlign: TextAlign.center,
+                  style: GoogleFonts.plusJakartaSans(
+                    fontSize: 12,
+                    color: const Color(0xFF5F6368),
+                    height: 1.4,
+                  ),
+                ),
+              ],
             )
           else ...[
             _buildAccuracyBar(
@@ -409,7 +525,7 @@ class _HomeScreenState extends State<HomeScreen> {
             _buildAccuracyBar(
               label: 'Image Classifier (MobileNet)',
               accuracy: _readAccuracy(evalModels, 'mobilenetv2'),
-              color: const Color(0xFF4285F4),
+              color: const Color(0xFF1565C0),
             ),
             const SizedBox(height: 16),
             Row(
@@ -421,7 +537,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   child: Text(
                     'Tested on ${_modelHealth['eval']?['n_samples'] ?? '-'} '
                     'real citizen photos (held-out set)',
-                    style: GoogleFonts.inter(
+                    style: GoogleFonts.plusJakartaSans(
                       fontSize: 11,
                       color: const Color(0xFF5F6368),
                       fontWeight: FontWeight.w500,
@@ -447,9 +563,9 @@ class _HomeScreenState extends State<HomeScreen> {
                     Expanded(
                       child: Text(
                         'Re-testing every model against ${_modelHealth['eval']?['n_samples'] ?? 'the'} real photos now…',
-                        style: GoogleFonts.inter(
+                        style: GoogleFonts.plusJakartaSans(
                           fontSize: 11,
-                          color: const Color(0xFF4285F4),
+                          color: const Color(0xFF1565C0),
                           fontWeight: FontWeight.w600,
                         ),
                       ),
@@ -468,7 +584,7 @@ class _HomeScreenState extends State<HomeScreen> {
                           size: 16, color: Color(0xFF34A853)),
                       label: Text(
                         'Run benchmark now',
-                        style: GoogleFonts.inter(
+                        style: GoogleFonts.plusJakartaSans(
                             fontSize: 12, fontWeight: FontWeight.w700),
                       ),
                     ),
@@ -480,7 +596,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       icon: const Icon(Icons.search_rounded, size: 16),
                       label: Text(
                         'Accuracy charts',
-                        style: GoogleFonts.inter(
+                        style: GoogleFonts.plusJakartaSans(
                             fontSize: 12, fontWeight: FontWeight.w700),
                       ),
                     ),
@@ -541,12 +657,12 @@ class _HomeScreenState extends State<HomeScreen> {
           children: [
             Text(
               label,
-              style: GoogleFonts.inter(fontSize: 12, color: const Color(0xFF5F6368),
+              style: GoogleFonts.plusJakartaSans(fontSize: 12, color: const Color(0xFF5F6368),
                   fontWeight: FontWeight.w500),
             ),
             Text(
               txt,
-              style: GoogleFonts.inter(fontSize: 12, fontWeight: FontWeight.w800,
+              style: GoogleFonts.plusJakartaSans(fontSize: 12, fontWeight: FontWeight.w800,
                   color: color),
             ),
           ],
@@ -607,7 +723,7 @@ class _HomeScreenState extends State<HomeScreen> {
       }
     } else {
       text = 'Learning from $dataset verified citizen photos so far';
-      icon = Icons.school_outlined; color = const Color(0xFF4285F4);
+      icon = Icons.school_outlined; color = const Color(0xFF1565C0);
     }
     return Row(
       children: [
@@ -618,7 +734,7 @@ class _HomeScreenState extends State<HomeScreen> {
             text,
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
-            style: GoogleFonts.inter(
+            style: GoogleFonts.plusJakartaSans(
               fontSize: 11,
               color: const Color(0xFF5F6368),
               fontWeight: FontWeight.w500,
@@ -648,7 +764,7 @@ class _HomeScreenState extends State<HomeScreen> {
     showDialog<void>(
       context: context,
       builder: (context) => Dialog(
-        backgroundColor: const Color(0xFFF8F9FE),
+        backgroundColor: const Color(0xFFFFFFFF),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
         child: Padding(
           padding: const EdgeInsets.fromLTRB(20, 24, 20, 8),
@@ -657,7 +773,7 @@ class _HomeScreenState extends State<HomeScreen> {
             children: [
               Text(
                 'AI Model Benchmark',
-                style: GoogleFonts.inter(
+                style: GoogleFonts.plusJakartaSans(
                   fontSize: 16,
                   fontWeight: FontWeight.w800,
                   color: const Color(0xFF202124),
@@ -668,7 +784,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 'Every model is evaluated on the same set of real citizen '
                 'photos. Yellow = detector, Blue = classifier.',
                 textAlign: TextAlign.center,
-                style: GoogleFonts.inter(
+                style: GoogleFonts.plusJakartaSans(
                   fontSize: 11,
                   color: const Color(0xFF5F6368),
                   height: 1.4,
@@ -717,7 +833,7 @@ class _HomeScreenState extends State<HomeScreen> {
               TextButton(
                 onPressed: () => Navigator.pop(context),
                 child: Text('Close',
-                    style: GoogleFonts.inter(fontWeight: FontWeight.w700)),
+                    style: GoogleFonts.plusJakartaSans(fontWeight: FontWeight.w700)),
               ),
             ],
           ),
@@ -728,13 +844,13 @@ class _HomeScreenState extends State<HomeScreen> {
 
   // ============ Shared building blocks ============
 
-  Widget _buildGlassCard({required Widget child}) {
+  Widget _buildGlassCard({required Widget child, double pad = 24}) {
     return ClipRRect(
       borderRadius: BorderRadius.circular(24),
       child: BackdropFilter(
         filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
         child: Container(
-          padding: const EdgeInsets.all(24),
+          padding: EdgeInsets.all(pad),
           decoration: BoxDecoration(
             color: Colors.white.withValues(alpha: 0.7),
             borderRadius: BorderRadius.circular(24),
@@ -753,112 +869,369 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  Widget _buildStatItem(String label, String value, Color color) {
-    return Expanded(
-      child: Column(
-        children: [
-          Text(
-            value,
-            style: GoogleFonts.inter(
-              fontSize: 22,
-              fontWeight: FontWeight.w800,
-              color: color,
+  void _showNearbyIssues() {
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (sheetContext) => DraggableScrollableSheet(
+        initialChildSize: 0.65,
+        minChildSize: 0.4,
+        maxChildSize: 0.85,
+        expand: false,
+        builder: (context, controller) => Container(
+          decoration: const BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+          ),
+          child: FutureBuilder<List<dynamic>>(
+            future: ApiService.getHotspots(),
+            builder: (context, snapshot) {
+              if (snapshot.connectionState == ConnectionState.waiting) {
+                return const Center(
+                  child: CircularProgressIndicator(color: Color(0xFF1565C0)),
+                );
+              }
+              final items = snapshot.data ?? [];
+              if (items.isEmpty) {
+                return const Center(
+                  child: Padding(
+                    padding: EdgeInsets.all(32),
+                    child: Text(
+                      'No hotspot clusters yet. Report issues near you to help map problem areas.',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(color: Color(0xFF5F6368), fontSize: 14),
+                    ),
+                  ),
+                );
+              }
+              return Column(
+                children: [
+                  const Padding(
+                    padding: EdgeInsets.fromLTRB(24, 20, 24, 8),
+                    child: Text(
+                      'Nearby Issue Hotspots',
+                      style: TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.w800,
+                        color: Color(0xFF202124),
+                      ),
+                    ),
+                  ),
+                  Expanded(
+                    child: ListView.builder(
+                      controller: controller,
+                      padding: const EdgeInsets.fromLTRB(24, 8, 24, 32),
+                      itemCount: items.length,
+                      itemBuilder: (context, index) {
+                        final hotspot = items[index] as Map;
+                        final count = hotspot['count'] ?? 0;
+                        final type = (hotspot['dominant_type'] ?? 'issue')
+                            .toString()
+                            .replaceAll('_', ' ');
+                        final advice =
+                            (hotspot['recommendation'] ?? 'Inspect Area').toString();
+                        final center = hotspot['center'] as Map?;
+                        final lat = center == null ? '' : '${center['lat']}';
+                        final lon = center == null ? '' : '${center['lon']}';
+                        return Container(
+                          margin: const EdgeInsets.only(bottom: 12),
+                          padding: const EdgeInsets.all(16),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFFF8FAFF),
+                            borderRadius: BorderRadius.circular(16),
+                            border: Border.all(color: const Color(0xFFE5E7EB)),
+                          ),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Row(
+                                children: [
+                                  const Icon(Icons.radar,
+                                      color: Color(0xFFEA4335), size: 20),
+                                  const SizedBox(width: 8),
+                                  Expanded(
+                                    child: Text(
+                                      '$count reports  •  $type',
+                                      style: const TextStyle(
+                                        fontSize: 15,
+                                        fontWeight: FontWeight.w700,
+                                        color: Color(0xFF202124),
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              const SizedBox(height: 8),
+                              Text(
+                                advice,
+                                style: const TextStyle(
+                                    fontSize: 13, color: Color(0xFF5F6368)),
+                              ),
+                              if (lat.isNotEmpty)
+                                Padding(
+                                  padding: const EdgeInsets.only(top: 6),
+                                  child: Text(
+                                    'Location: $lat, $lon',
+                                    style: const TextStyle(
+                                        fontSize: 11, color: Color(0xFF9AA0A6)),
+                                  ),
+                                ),
+                            ],
+                          ),
+                        );
+                      },
+                    ),
+                  ),
+                ],
+              );
+            },
+          ),
+        ),
+      ),
+    );
+  }
+
+  void _showMyImpact() {
+    final rank = (_userImpact['rank'] ?? 'Bronze Citizen').toString();
+    final total = _num(_userImpact['total_impact']).round();
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: Colors.transparent,
+      builder: (sheetContext) => Container(
+        decoration: const BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+        ),
+        padding: const EdgeInsets.fromLTRB(24, 24, 24, 40),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(10),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFF9A825).withValues(alpha: 0.12),
+                    shape: BoxShape.circle,
+                  ),
+                  child: const Icon(LucideIcons.trophy,
+                      color: Color(0xFFF9A825), size: 24),
+                ),
+                const SizedBox(width: 12),
+                const Text(
+                  'My Civic Impact',
+                  style: TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.w800,
+                      color: Color(0xFF202124)),
+                ),
+              ],
             ),
+            const SizedBox(height: 20),
+            Text(
+              rank,
+              style: const TextStyle(
+                  fontSize: 26,
+                  fontWeight: FontWeight.w800,
+                  color: Color(0xFF1565C0)),
+            ),
+            const SizedBox(height: 6),
+            Text(
+              '$total reported issues resolved or in progress in your area.',
+              style: const TextStyle(fontSize: 14, color: Color(0xFF5F6368)),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildAiDetectCard() {
+    const classes = [
+      ('Garbage', Color(0xFF34A853)),
+      ('Pothole', Color(0xFFEA4335)),
+      ('Water Leak', Color(0xFF1565C0)),
+      ('Streetlight', Color(0xFFF9A825)),
+      ('Drainage', Color(0xFF00897B)),
+      ('Sidewalk', Color(0xFF8E24AA)),
+    ];
+    return Container(
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(24),
+        boxShadow: [
+          BoxShadow(
+            color: const Color(0xFFFB76D1).withValues(alpha: 0.10),
+            blurRadius: 18,
+            offset: const Offset(0, 8),
+          ),
+        ],
+      ),
+      padding: const EdgeInsets.fromLTRB(20, 18, 20, 20),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              const Icon(LucideIcons.sparkles,
+                  color: Color(0xFFFB76D1), size: 20),
+              const SizedBox(width: 8),
+              const Text(
+                'How AI detects it',
+                style: TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w800,
+                    color: Color(0xFF202124)),
+              ),
+            ],
           ),
           const SizedBox(height: 4),
-          Text(
-            label,
-            style: GoogleFonts.inter(
-              fontSize: 12,
-              color: const Color(0xFF5F6368),
-              fontWeight: FontWeight.w500,
-            ),
+          const Text(
+            'AI recognizes 6 civic issue types. Take a clear, well-lit photo for the best result.',
+            style: TextStyle(fontSize: 13, color: Color(0xFF5F6368)),
+          ),
+          AiScanAnimation(height: 54),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: classes.map((entry) {
+              return Container(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                decoration: BoxDecoration(
+                  color: entry.$2.withValues(alpha: 0.08),
+                  borderRadius: BorderRadius.circular(20),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(Icons.circle, size: 7, color: entry.$2),
+                    const SizedBox(width: 6),
+                    Text(
+                      entry.$1,
+                      style: TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                          color: entry.$2),
+                    ),
+                  ],
+                ),
+              );
+            }).toList(),
           ),
         ],
       ),
     );
   }
 
-  Widget _buildVerticalDivider() {
-    return Container(
-      height: 30,
-      width: 1,
-      color: Colors.grey[300],
+  Widget _buildAiDetectSkeleton() {
+    return Shimmer.fromColors(
+      baseColor: const Color(0xFFEEF0F4),
+      highlightColor: const Color(0xFFF9FAFC),
+      child: Container(
+        height: 200,
+        padding: const EdgeInsets.all(20),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(24),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Container(
+                width: 140,
+                height: 16,
+                decoration: BoxDecoration(
+                    color: Colors.white, borderRadius: BorderRadius.circular(8))),
+            const SizedBox(height: 12),
+            Container(
+                width: double.infinity,
+                height: 12,
+                decoration: BoxDecoration(
+                    color: Colors.white, borderRadius: BorderRadius.circular(8))),
+            const SizedBox(height: 40),
+            Row(
+              children: [
+                Container(
+                    width: 80,
+                    height: 28,
+                    decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(20))),
+                const SizedBox(width: 8),
+                Container(
+                    width: 80,
+                    height: 28,
+                    decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(20))),
+              ],
+            ),
+          ],
+        ),
+      ),
     );
   }
 
   Widget _buildActionTile({required IconData icon, required String title, required Color color, required VoidCallback onTap}) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(24),
-          boxShadow: [
-            BoxShadow(
-              color: color.withValues(alpha: 0.08),
-              blurRadius: 15,
-              offset: const Offset(0, 8),
-            ),
-          ],
-        ),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Container(
-              padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(
-                color: color.withValues(alpha: 0.1),
-                shape: BoxShape.circle,
+    return Semantics(
+      button: true,
+      label: title,
+      child: GestureDetector(
+        onTap: onTap,
+        child: Container(
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(24),
+            boxShadow: [
+              BoxShadow(
+                color: color.withValues(alpha: 0.08),
+                blurRadius: 15,
+                offset: const Offset(0, 8),
               ),
-              child: Icon(icon, color: color, size: 28),
-            ),
-            const SizedBox(height: 12),
-            Text(
-              title,
-              style: GoogleFonts.inter(
-                fontSize: 14,
-                fontWeight: FontWeight.w700,
-                color: const Color(0xFF202124),
+            ],
+          ),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Container(
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: color.withValues(alpha: 0.1),
+                  shape: BoxShape.circle,
+                ),
+                child: Icon(icon, color: color, size: 28),
               ),
-            ),
-          ],
+              const SizedBox(height: 12),
+              Text(
+                title,
+                style: GoogleFonts.plusJakartaSans(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w700,
+                  color: const Color(0xFF202124),
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );
   }
 
   Widget _buildBottomNav() {
-    return Container(
-      margin: const EdgeInsets.fromLTRB(24, 0, 24, 24),
-      height: 70,
-      decoration: BoxDecoration(
-        color: const Color(0xFF202124),
-        borderRadius: BorderRadius.circular(35),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.2),
-            blurRadius: 20,
-            offset: const Offset(0, 10),
-          ),
-        ],
-      ),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-        children: [
-          _navItem(Icons.grid_view_rounded, 0, true),
-          _navItem(Icons.add_location_alt_rounded, 1, false),
-          _navItem(Icons.view_headline_rounded, 2, false),
-          _navItem(Icons.map_rounded, 3, false),
-        ],
-      ),
-    );
-  }
-
-  Widget _navItem(IconData icon, int index, bool selected) {
-    return IconButton(
-      icon: Icon(icon, color: selected ? Colors.white : Colors.white54, size: 28),
-      onPressed: () {
+    return NavigationBar(
+      selectedIndex: _navIndex.clamp(0, 3),
+      labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
+      backgroundColor: Colors.white,
+      surfaceTintColor: Colors.white,
+      indicatorColor: const Color(0xFFEFF4FF),
+      indicatorShape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+      elevation: 0,
+      height: 68,
+      onDestinationSelected: (index) {
+        if (index == 0) setState(() => _navIndex = 0);
         switch (index) {
           case 0: break;
           case 1: Navigator.pushNamed(context, '/report'); break;
@@ -866,6 +1239,111 @@ class _HomeScreenState extends State<HomeScreen> {
           case 3: Navigator.pushNamed(context, '/map'); break;
         }
       },
+      destinations: const [
+        NavigationDestination(
+          icon: Icon(LucideIcons.layoutGrid),
+          selectedIcon: Icon(LucideIcons.layoutGrid),
+          label: 'Home',
+        ),
+        NavigationDestination(
+          icon: Icon(LucideIcons.mapPin),
+          selectedIcon: Icon(LucideIcons.mapPinned),
+          label: 'Report',
+        ),
+        NavigationDestination(
+          icon: Icon(LucideIcons.list),
+          selectedIcon: Icon(LucideIcons.list),
+          label: 'Reports',
+        ),
+        NavigationDestination(
+          icon: Icon(LucideIcons.compass),
+          selectedIcon: Icon(LucideIcons.map),
+          label: 'Map',
+        ),
+      ],
+    );
+  }
+
+  Widget _buildStatRing(String label, String value, Color color, double percent) {
+    return Column(
+      children: [
+        CircularPercentIndicator(
+          radius: 32,
+          lineWidth: 6,
+          percent: percent.clamp(0.0, 1.0),
+          animation: true,
+          animationDuration: 800,
+          center: Text(
+            value,
+            style: GoogleFonts.plusJakartaSans(
+                fontSize: 16, fontWeight: FontWeight.w800, color: color),
+          ),
+          progressColor: color,
+          backgroundColor: color.withValues(alpha: 0.15),
+          circularStrokeCap: CircularStrokeCap.round,
+        ),
+        const SizedBox(height: 6),
+        Text(
+          label,
+          style: GoogleFonts.plusJakartaSans(
+              fontSize: 11, color: const Color(0xFF5F6368), fontWeight: FontWeight.w600),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildStatsShimmer() {
+    return Shimmer.fromColors(
+      baseColor: Colors.grey.shade200,
+      highlightColor: Colors.grey.shade100,
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+        children: List.generate(
+          3,
+          (_) => Column(
+            children: [
+              Container(
+                width: 64,
+                height: 64,
+                decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle),
+              ),
+              const SizedBox(height: 8),
+              Container(
+                width: 44,
+                height: 10,
+                decoration: BoxDecoration(
+                    color: Colors.white, borderRadius: BorderRadius.circular(5)),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildCardShimmer() {
+    return Shimmer.fromColors(
+      baseColor: Colors.grey.shade200,
+      highlightColor: Colors.grey.shade100,
+      child: Container(
+        height: 120,
+        padding: const EdgeInsets.all(20),
+        decoration: BoxDecoration(
+            color: Colors.white, borderRadius: BorderRadius.circular(24)),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Container(width: 140, height: 14,
+                decoration: BoxDecoration(color: Colors.grey, borderRadius: BorderRadius.circular(7))),
+            const SizedBox(height: 18),
+            Container(width: double.infinity, height: 10,
+                decoration: BoxDecoration(color: Colors.grey, borderRadius: BorderRadius.circular(5))),
+            const SizedBox(height: 10),
+            Container(width: 180, height: 10,
+                decoration: BoxDecoration(color: Colors.grey, borderRadius: BorderRadius.circular(5))),
+          ],
+        ),
+      ),
     );
   }
 
@@ -895,39 +1373,46 @@ class _HomeScreenState extends State<HomeScreen> {
               color: Colors.amber.withValues(alpha: 0.2),
               shape: BoxShape.circle,
             ),
-            child: const Icon(Icons.stars_rounded, color: Colors.amber, size: 32),
+            child: const Icon(LucideIcons.trophy, color: Colors.amber, size: 26),
           ),
-          const SizedBox(width: 16),
+          const SizedBox(width: 12),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
                   'Community Impact',
-                  style: GoogleFonts.inter(
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: GoogleFonts.plusJakartaSans(
                     color: Colors.white70,
-                    fontSize: 12,
+                    fontSize: 11,
                     fontWeight: FontWeight.w500,
                   ),
                 ),
-                const SizedBox(height: 4),
+                const SizedBox(height: 2),
                 Text(
-                  '${_userImpact['total_impact']} Points',
-                  style: GoogleFonts.inter(
+                  '${_userImpact['total_impact']} points',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: GoogleFonts.plusJakartaSans(
                     color: Colors.white,
-                    fontSize: 22,
+                    fontSize: 20,
                     fontWeight: FontWeight.w800,
                   ),
                 ),
               ],
             ),
           ),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: [
+          Flexible(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
               Text(
                 'Current Rank',
-                style: GoogleFonts.inter(
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: GoogleFonts.plusJakartaSans(
                   color: Colors.white70,
                   fontSize: 10,
                 ),
@@ -941,14 +1426,17 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
                 child: Text(
                   _userImpact['rank'] ?? 'Citizen',
-                  style: GoogleFonts.inter(
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: GoogleFonts.plusJakartaSans(
                     color: Colors.amber,
                     fontSize: 10,
                     fontWeight: FontWeight.w700,
                   ),
                 ),
               ),
-            ],
+              ],
+            ),
           ),
         ],
       ),
