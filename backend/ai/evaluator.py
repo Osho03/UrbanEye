@@ -211,9 +211,13 @@ def compute_metrics(y_true, y_pred, classes):
 
 def render_charts(report, model_name, out_dir):
     """Write confusion-matrix + per-class P/R/F1 PNGs, return file paths."""
-    import matplotlib
-    matplotlib.use("Agg")
-    import matplotlib.pyplot as plt
+    try:
+        import matplotlib
+        matplotlib.use("Agg")
+        import matplotlib.pyplot as plt
+    except ImportError:
+        print("[evaluator] matplotlib unavailable - skipping charts")
+        return {}
 
     classes = report["classes"]
     cm = np.array(report["confusion"])

@@ -7,6 +7,7 @@ BGR->RGB, CHW; then cxcywh decode, confidence threshold, NMS, and rescale
 boxes back to the original image coordinates.
 """
 
+import ast
 import os
 
 try:
@@ -54,7 +55,27 @@ def load():
     global _session
     if _session is None and available():
         _session = ort.InferenceSession(_MODEL_PATH, providers=["CPUExecutionProvider"])
+        _verify_class_names(_session)
     return _session
+
+
+def _verify_class_names(sess):
+    """Guard: the ONNX file's embedded class order must match CLASS_NAMES.
+
+    Weights and the name table drifting apart silently mislabels every
+    detection (a real hazard when two models, YOLO and MobileNet, ship with
+    different class orders). Reads the ultralytics metadata and warns loudly
+    instead of crashing so a live demo keeps running.
+    """
+    try:
+        raw = sess.get_modelmeta().custom_metadata_map.get("names", "")
+        embedded = ast.literal_eval(raw)
+        model_names = [embedded[i] for i in range(len(embedded))]
+    except Exception:
+        return
+    if model_names != CLASS_NAMES:
+        print(f"[yolo_onnx] CLASS NAME MISMATCH: model={model_names} "
+              f"code={CLASS_NAMES} -> detections may be mislabeled")
 
 
 def _letterbox(im, new_size=640):

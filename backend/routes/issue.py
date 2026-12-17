@@ -29,17 +29,48 @@ def _pyval(v):
         return [_pyval(x) for x in v]
     return v
 
+
+# Minimum confidence the retrained MobileNetV2 must reach before we trust it.
+# classify_issue() only reports "confident" at >= 0.60, so this is the gate.
+MOBILENET_MIN_CONF = 0.60
+
+
+def _mobilenet_fallback(image_path):
+    """Ask the locally retrained MobileNetV2 (.h5) classifier for a label.
+
+    This is the model the in-app auto-retrain loop improves and promotes, so
+    consulting it here makes that self-improving loop actually affect live
+    predictions. Lazy + env-gated + exception-safe: returns (None, 0.0) on any
+    problem so the report flow can never be broken by a missing/heavy model.
+    """
+    if os.getenv("UR_MOBILENET_FALLBACK", "1").lower() in ("0", "false", "off"):
+        return None, 0.0
+    try:
+        from ai.image_classifier import classify_issue
+        res = classify_issue(image_path)
+    except Exception as e:
+        print(f"[issue] MobileNet fallback unavailable: {type(e).__name__}: {e}")
+        return None, 0.0
+    if not isinstance(res, dict) or res.get("status") not in ("confident", "uncertain"):
+        return None, 0.0
+    label = res.get("detected_type") or res.get("primary_guess")
+    if not label or label == "unknown":
+        return None, 0.0
+    try:
+        conf = float(res.get("confidence", 0.0))
+    except (TypeError, ValueError):
+        conf = 0.0
+    if conf > 1.0:  # classifier reports 0-100, normalise to 0-1
+        conf /= 100.0
+    return label, round(conf, 3)
+
+
 @issue_bp.route("/report", methods=["POST"])
 def report_issue():
     print("➡️ Received Report Request") # DEBUG LOG
     
     # Lazy imports
     from routes.routing import get_routing_info
-    try:
-        from ai.image_classifier import classify_issue
-    except Exception as e:
-        print(f"Warning: image_classifier not available: {e}")
-        def classify_issue(path): return "unknown"
 
     # Initialize ALL variables at start to prevent UnboundLocalError
     forensics_data = {"status": "Skipped", "details": "No image provided"}
@@ -193,6 +224,25 @@ def report_issue():
                                 issue_type = gem["issue_type"]
                                 detection_confidence = round(g_conf, 3)
 
+                        # If Gemini could not weigh in (no key / timeout / saw
+                        # nothing), consult the retrained MobileNetV2 as the
+                        # tie-breaker. Only overrides with a confidently-gated
+                        # label, so a weak YOLO guess never wins over a strong
+                        # classifier signal.
+                        gem_useful = bool(gem and gem.get("issue_type") not in (None, "unknown"))
+                        if not gem_useful:
+                            mn_label, mn_conf = _mobilenet_fallback(image_path)
+                            if mn_label and mn_conf >= MOBILENET_MIN_CONF:
+                                if mn_label != issue_type:
+                                    print(f"✅ MobileNet tie-break: "
+                                          f"{issue_type} ({detection_confidence:.2f}) -> "
+                                          f"{mn_label} ({mn_conf:.2f})")
+                                    issue_type = mn_label
+                                    detection_confidence = round(mn_conf, 3)
+                                else:
+                                    detection_confidence = round(max(detection_confidence, mn_conf), 3)
+                                    print(f"✅ MobileNet confirms {issue_type} ({mn_conf:.2f})")
+
                     severity_data = {
                         "score": 3 if yolo_result["severity_score"] == "High" else (2 if yolo_result["severity_score"] == "Medium" else 1),
                         "label": yolo_result["severity_score"],
@@ -235,13 +285,26 @@ def report_issue():
                         severity_data = estimate_severity(image_path, issue_type)
                         severity_data["details"]["method"] = "gemini_fallback"
                     else:
-                        print("⚠️ YOLO found no civic issue - reporting unknown")
-                        issue_type = "unknown"
-                        detection_confidence = 0.0
+                        # Neither YOLO nor Gemini named it. Consult the
+                        # retrained MobileNetV2 before giving up - this is the
+                        # main place the self-improving retrain loop shows up
+                        # in real predictions, since YOLO abstains a lot.
+                        mn_label, mn_conf = _mobilenet_fallback(image_path)
+                        if mn_label and mn_conf >= MOBILENET_MIN_CONF:
+                            issue_type = mn_label
+                            detection_confidence = round(mn_conf, 3)
+                            print(f"✅ MobileNet fallback: {issue_type} (conf={detection_confidence})")
+                            from ai.severity_model import estimate_severity
+                            severity_data = estimate_severity(image_path, issue_type)
+                            severity_data["details"]["method"] = "mobilenet_fallback"
+                        else:
+                            print("⚠️ YOLO/Gemini/MobileNet found no civic issue - reporting unknown")
+                            issue_type = "unknown"
+                            detection_confidence = 0.0
 
-                        # Phase 5: AI Severity Estimation
-                        from ai.severity_model import estimate_severity
-                        severity_data = estimate_severity(image_path, issue_type)
+                            # Phase 5: AI Severity Estimation
+                            from ai.severity_model import estimate_severity
+                            severity_data = estimate_severity(image_path, issue_type)
 
                 # NEW: Civic Impact Radius Calculation
                 from ai.impact_radius import calculate_impact_radius

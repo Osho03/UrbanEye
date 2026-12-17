@@ -14,6 +14,10 @@ backend/pyvenv.cfg
 
 # Model weight artifacts (delivered manually, not via git)
 backend/ai/models/*.zip
+backend/ai/models/*.pt
+backend/ai/models/* (1).*
+ml_training/training_data.zip
+backend/civic_classifier (1).onnx
 
 # Python
 __pycache__/
