@@ -343,8 +343,7 @@ def realtime_stream():
     feed = get_feed()
 
     def generate():
-        for payload in feed.snapshot():
-            yield f"event: snapshot\ndata: {json.dumps(payload)}\n\n"
+        yield f"event: snapshot\ndata: {json.dumps(list(feed.snapshot()))}\n\n"
         while True:
             payload = feed.next(timeout=12)
             if payload is None:

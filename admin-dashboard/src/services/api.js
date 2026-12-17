@@ -22,7 +22,7 @@ export function missingImageUrl() {
 
 const http = axios.create({
     baseURL: API_URL,
-    timeout: 30000,
+    timeout: 120000,
 });
 
 http.interceptors.request.use((config) => {

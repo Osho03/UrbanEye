@@ -53,7 +53,20 @@ const LiveFeed = () => {
     es.onopen = () => setConnected(true);
 
     const applySnapshot = (ev) => {
-      try { setItems(JSON.parse(ev.data)); } catch (e) { /* ignore */ }
+      try {
+        const parsed = JSON.parse(ev.data);
+        const list = Array.isArray(parsed) ? parsed : [parsed];
+        setItems((prev) => {
+          const known = new Set(seen.current);
+          const fresh = list.filter((it) => {
+            if (!it || !it.issue_id || known.has(it.issue_id)) return false;
+            known.add(it.issue_id);
+            return true;
+          });
+          fresh.forEach((it) => seen.current.add(it.issue_id));
+          return [...fresh, ...prev].slice(0, 20);
+        });
+      } catch (e) { /* ignore */ }
     };
 
     const applyLive = (ev) => {
