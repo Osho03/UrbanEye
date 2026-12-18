@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import api from "../services/api";
+import StateBlock from "./StateBlock";
 
 const SEVERITY_STYLE = {
   Critical: { color: "#fff", bg: "#C53030", border: "#C53030" },
@@ -10,21 +11,25 @@ const SEVERITY_STYLE = {
 const AnomalyAlerts = () => {
   const [result, setResult] = useState(null);
   const [error, setError] = useState(false);
+  const [loading, setLoading] = useState(true);
+
+  const fetchAnomalies = (showLoading = false) => {
+    if (showLoading) { setLoading(true); setError(false); }
+    api
+      .getAnomalies()
+      .then((res) => { setResult(res.data); setError(false); setLoading(false); })
+      .catch(() => { setError(true); setLoading(false); });
+  };
 
   useEffect(() => {
-    const fetchAnomalies = () => {
-      api
-        .getAnomalies()
-        .then((res) => { setResult(res.data); setError(false); })
-        .catch(() => setError(true));
-    };
-    fetchAnomalies();
-    const interval = setInterval(fetchAnomalies, 45000);
+    fetchAnomalies(true);
+    const interval = setInterval(() => fetchAnomalies(false), 45000);
     return () => clearInterval(interval);
   }, []);
 
-  if (error) return null;
-  if (!result || result.status !== "ok") return null;
+  if (loading) return <StateBlock variant="loading" />;
+  if (error) return <StateBlock variant="error" onRetry={() => fetchAnomalies(true)} />;
+  if (!result || result.status !== "ok") return <StateBlock variant="empty" />;
 
   const anomalies = result.anomalies || [];
 

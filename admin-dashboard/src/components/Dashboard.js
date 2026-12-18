@@ -18,6 +18,7 @@ import AIModelHealth from "./AIModelHealth";
 import LiveFeed from "./LiveFeed";
 import TrendCharts from "./TrendCharts";
 import AnomalyAlerts from "./AnomalyAlerts";
+import StateBlock from "./StateBlock";
 
 // Register ChartJS components
 ChartJS.register(
@@ -33,27 +34,31 @@ ChartJS.register(
 const Dashboard = () => {
     const [stats, setStats] = useState(null);
     const [loading, setLoading] = useState(true);
+    const [error, setError] = useState(false);
 
     useEffect(() => {
-        fetchStats();
-        // Auto-refresh stats every 10 seconds
-        const interval = setInterval(fetchStats, 10000);
+        fetchStats(true);
+        const interval = setInterval(() => fetchStats(false), 10000);
         return () => clearInterval(interval);
     }, []);
 
-    const fetchStats = async () => {
+    const fetchStats = async (showLoading = false) => {
+        if (showLoading) { setLoading(true); setError(false); }
         try {
             const res = await api.getStats();
             setStats(res.data);
+            setError(false);
             setLoading(false);
         } catch (err) {
             console.error("Error fetching stats:", err);
+            setError(true);
             setLoading(false);
         }
     };
 
-    if (loading) return <div style={{ padding: "2rem" }}>Loading dashboard...</div>;
-    if (!stats) return <div style={{ padding: "2rem" }}>Error loading stats. Check backend connection.</div>;
+    if (loading) return <StateBlock variant="loading" />;
+    if (error) return <StateBlock variant="error" onRetry={() => fetchStats(true)} />;
+    if (!stats) return <StateBlock variant="empty" />;
 
     // --- Chart Data Config ---
 
@@ -102,7 +107,7 @@ const Dashboard = () => {
                     <h1 style={{ margin: 0, fontSize: "1.6rem", color: "#f1f5f9" }}>City Manager's Dashboard</h1>
                     <p style={{ margin: "0.5rem 0 0", color: "#94a3b8" }}>Real-time overview of city infrastructure health</p>
                 </div>
-                <button onClick={fetchStats} className="btn btn-primary">Refresh Data</button>
+                <button onClick={() => fetchStats(true)} className="btn btn-primary">Refresh Data</button>
             </div>
 
             {/* Real-time anomaly watch */}

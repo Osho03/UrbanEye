@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import api from "../services/api";
+import StateBlock from "./StateBlock";
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun",
     "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
@@ -16,15 +17,22 @@ const TYPE_COLORS = {
 const SeasonalPatterns = () => {
     const [data, setData] = useState(null);
     const [error, setError] = useState(false);
+    const [loading, setLoading] = useState(true);
+
+    const fetchPatterns = (showLoading = false) => {
+        if (showLoading) { setLoading(true); setError(false); }
+        api.getPatterns()
+            .then((res) => { setData(res.data); setError(false); setLoading(false); })
+            .catch(() => { setError(true); setLoading(false); });
+    };
 
     useEffect(() => {
-        api.getPatterns()
-            .then((res) => setData(res.data))
-            .catch(() => setError(true));
+        fetchPatterns(true);
     }, []);
 
-    if (error) return null;
-    if (!data) return <div className="card" style={{ padding: "1.5rem" }}>Mining seasonal patterns...</div>;
+    if (loading) return <StateBlock variant="loading" />;
+    if (error) return <StateBlock variant="error" onRetry={() => fetchPatterns(true)} />;
+    if (!data) return <StateBlock variant="empty" />;
 
     if (data.status !== "ok") {
         return (

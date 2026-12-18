@@ -1,23 +1,31 @@
 import React, { useState, useEffect } from "react";
 import api from "../services/api";
+import StateBlock from "./StateBlock";
 
 const AIModelHealth = () => {
     const [health, setHealth] = useState(null);
     const [running, setRunning] = useState(false);
+    const [error, setError] = useState(false);
+    const [loading, setLoading] = useState(true);
 
-    const fetchHealth = async () => {
+    const fetchHealth = async (showLoading = false) => {
+        if (showLoading) { setLoading(true); setError(false); }
         try {
             const res = await api.getModelHealth();
             setHealth(res.data);
             setRunning(res.data?.benchmark?.running === true);
+            setError(false);
+            setLoading(false);
         } catch (err) {
             console.error("Error fetching model health:", err);
+            setError(true);
+            setLoading(false);
         }
     };
 
     useEffect(() => {
-        fetchHealth();
-        const interval = setInterval(fetchHealth, 15000);
+        fetchHealth(true);
+        const interval = setInterval(() => fetchHealth(false), 15000);
         return () => clearInterval(interval);
     }, []);
 
@@ -45,7 +53,9 @@ const AIModelHealth = () => {
         }
     };
 
-    if (!health) return null;
+    if (loading) return <StateBlock variant="loading" />;
+    if (error) return <StateBlock variant="error" onRetry={() => fetchHealth(true)} />;
+    if (!health) return <StateBlock variant="empty" />;
 
     const evalModels = health.eval?.models || {};
     const yolo = evalModels.yolov8_onnx?.metrics;
