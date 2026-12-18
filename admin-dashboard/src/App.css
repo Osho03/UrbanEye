@@ -10,6 +10,9 @@
   --accent-2: #ff806a;
   --accent-soft: rgba(255, 128, 106, 0.16);
   --ok: #ffd9c9;
+  --paper: #fff8f5;
+  --ink: #351016;
+  --ink-dim: #7a3a40;
   --sidebar-width: 248px;
   --radius-card: 16px;
   --radius-control: 10px;
@@ -204,6 +207,48 @@ h4 {
   margin: 4px 0 0;
   color: var(--text-dim);
   font-size: 0.85rem;
+}
+
+.paper {
+  --text: var(--ink);
+  --text-dim: var(--ink-dim);
+  background: var(--paper);
+  border-color: rgba(165, 46, 54, 0.14);
+  box-shadow: 0 12px 30px rgba(53, 16, 22, 0.16);
+  color: var(--ink);
+  transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+}
+
+.paper:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 16px 36px rgba(53, 16, 22, 0.2);
+  border-color: rgba(165, 46, 54, 0.22);
+}
+
+.paper input,
+.paper select,
+.paper textarea {
+  background: rgba(255, 255, 255, 0.9);
+  border-color: rgba(165, 46, 54, 0.24);
+  color: var(--ink);
+}
+
+.paper input::placeholder,
+.paper textarea::placeholder {
+  color: var(--ink-dim);
+  opacity: 0.85;
+}
+
+.paper .btn-primary {
+  color: var(--ink);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .paper,
+  .paper:hover {
+    transform: none;
+    transition: none;
+  }
 }
 
 .btn {

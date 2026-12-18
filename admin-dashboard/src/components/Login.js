@@ -26,13 +26,13 @@ const Login = ({ onLogin }) => {
 
     return (
         <div className="login-container">
-            <div className="login-box">
+            <div className="login-box paper">
                 <h2 style={{ textAlign: "center", marginBottom: "2rem" }}>UrbanEye Admin</h2>
 
                 {error && (
                     <div style={{
                         background: "var(--accent-soft)",
-                        color: "var(--accent-2)",
+                        color: "var(--ink)",
                         border: "1px solid var(--line)",
                         padding: "0.75rem",
                         borderRadius: "10px",

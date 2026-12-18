@@ -98,7 +98,7 @@ const Dashboard = () => {
 
     return (
         <div style={{ paddingBottom: "2rem", minWidth: 0 }}>
-            <div className="header" style={{ marginBottom: "2rem" }}>
+            <div className="header paper" style={{ marginBottom: "2rem" }}>
                 <div>
                     <h1>City Manager's Dashboard</h1>
                     <p>Real-time overview of city infrastructure health</p>
@@ -121,7 +121,7 @@ const Dashboard = () => {
                 gap: "1.25rem",
                 marginBottom: "2rem"
             }}>
-                <div className="card">
+                <div className="card paper">
                     <h3 style={{
                         fontSize: "0.78rem", textTransform: "uppercase", color: "var(--text-dim)",
                         margin: 0, letterSpacing: "0.08em", fontWeight: 700
@@ -131,7 +131,7 @@ const Dashboard = () => {
                     </div>
                 </div>
 
-                <div className="card" style={{
+                <div className="card paper" style={{
                     display: "flex", flexDirection: "column", alignItems: "center"
                 }}>
                     <h3 style={{
@@ -150,13 +150,13 @@ const Dashboard = () => {
                     </div>
                 </div>
 
-                <div className="card" style={{ borderLeft: "4px solid var(--accent)" }}>
+                <div className="card paper" style={{ borderLeft: "4px solid var(--accent)" }}>
                     <h3 style={{
-                        fontSize: "0.78rem", textTransform: "uppercase", color: "var(--accent-2)",
+                        fontSize: "0.78rem", textTransform: "uppercase", color: "var(--ink)",
                         margin: 0, fontWeight: 700, letterSpacing: "0.05em"
                     }}>Attention Required</h3>
                     <div style={{ marginTop: "1.2rem", display: "flex", alignItems: "baseline", gap: "6px" }}>
-                        <span style={{ fontSize: "2.5rem", fontWeight: 700, color: "var(--accent-2)" }}>{stats.pending}</span>
+                        <span style={{ fontSize: "2.5rem", fontWeight: 700, color: "var(--accent)" }}>{stats.pending}</span>
                         <span style={{ color: "var(--text-dim)", fontSize: "0.85rem" }}>issues pending</span>
                     </div>
                     <div style={{ marginTop: "1rem", height: "6px", background: "var(--accent-soft)", borderRadius: "3px" }}>
