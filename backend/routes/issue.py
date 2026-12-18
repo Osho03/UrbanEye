@@ -179,19 +179,27 @@ def report_issue():
                     {"$inc": {"support_count": 1}}
                 )
                 
-                # Save new issue as Duplicate
-                issue_type = duplicate.get("issue_type", "unknown")
-                routing = {"dept": duplicate.get("assigned_department"), "priority": duplicate.get("priority")}
                 status = "Duplicate"
                 linked_to = str(duplicate["_id"])
                 admin_remarks = f"Linked to existing issue #{str(duplicate['_id'])[-6:]}"
-                
-                # Copy severity from original if duplicate
-                severity_data = {
-                    "score": duplicate.get("severity_score", 1),
-                    "label": duplicate.get("severity_label", "Low"),
-                    "details": duplicate.get("severity_details", {})
-                }
+
+                mn_label, mn_conf = _mobilenet_fallback(image_path)
+                if mn_label and mn_conf >= MOBILENET_MIN_CONF:
+                    issue_type = mn_label
+                    detection_confidence = round(mn_conf, 3)
+                    routing = get_routing_info(issue_type)
+                    from ai.severity_model import estimate_severity
+                    severity_data = estimate_severity(image_path, issue_type)
+                    severity_data["details"]["method"] = "classifier_duplicate_check"
+                    admin_remarks += f" · re-checked as {issue_type} ({mn_conf:.0%})"
+                else:
+                    issue_type = "unknown"
+                    detection_confidence = 0.0
+                    routing = get_routing_info("unknown")
+                    from ai.severity_model import estimate_severity
+                    severity_data = estimate_severity(image_path, "unknown")
+                    severity_data["details"]["method"] = "duplicate_unverified"
+                    admin_remarks += " · type needs review"
             else:
                 # NEW UNIQUE ISSUE
                 # NEW: YOLOv8 Object Detection based Civic Infrastructure Analysis
