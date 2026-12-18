@@ -201,6 +201,7 @@ def report_issue():
                 if yolo_result:
                     issue_type = yolo_result["issue_type"]
                     detection_confidence = yolo_result.get("confidence", 0.0)
+                    mn_label, mn_conf = _mobilenet_fallback(image_path)
 
                     # Free Gemini VERIFIER: when YOLO is unsure of its own
                     # label (below GEMINI_VERIFY_CONF), ask Gemini to look at
@@ -230,18 +231,23 @@ def report_issue():
                         # label, so a weak YOLO guess never wins over a strong
                         # classifier signal.
                         gem_useful = bool(gem and gem.get("issue_type") not in (None, "unknown"))
-                        if not gem_useful:
-                            mn_label, mn_conf = _mobilenet_fallback(image_path)
-                            if mn_label and mn_conf >= MOBILENET_MIN_CONF:
-                                if mn_label != issue_type:
-                                    print(f"✅ MobileNet tie-break: "
-                                          f"{issue_type} ({detection_confidence:.2f}) -> "
-                                          f"{mn_label} ({mn_conf:.2f})")
-                                    issue_type = mn_label
-                                    detection_confidence = round(mn_conf, 3)
-                                else:
-                                    detection_confidence = round(max(detection_confidence, mn_conf), 3)
-                                    print(f"✅ MobileNet confirms {issue_type} ({mn_conf:.2f})")
+                        if not gem_useful and mn_label and mn_conf >= MOBILENET_MIN_CONF:
+                            if mn_label != issue_type:
+                                print(f"✅ MobileNet tie-break: "
+                                      f"{issue_type} ({detection_confidence:.2f}) -> "
+                                      f"{mn_label} ({mn_conf:.2f})")
+                                issue_type = mn_label
+                                detection_confidence = round(mn_conf, 3)
+                            else:
+                                detection_confidence = round(max(detection_confidence, mn_conf), 3)
+                                print(f"✅ MobileNet confirms {issue_type} ({mn_conf:.2f})")
+
+                    if mn_label and mn_conf >= MOBILENET_MIN_CONF and mn_label != issue_type:
+                        print(f"✅ Classifier override: "
+                              f"{issue_type} ({detection_confidence:.2f}) -> "
+                              f"{mn_label} ({mn_conf:.2f})")
+                        issue_type = mn_label
+                        detection_confidence = round(mn_conf, 3)
 
                     severity_data = {
                         "score": 3 if yolo_result["severity_score"] == "High" else (2 if yolo_result["severity_score"] == "Medium" else 1),
