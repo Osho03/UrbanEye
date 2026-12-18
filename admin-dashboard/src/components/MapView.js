@@ -118,19 +118,19 @@ const MapView = () => {
         <div className="map-page">
             <div className="header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '1rem 1.5rem', borderRadius: '16px', marginBottom: '1rem' }}>
                 <div>
-                    <h1 style={{ margin: 0, fontSize: '1.4rem', color: '#f1f5f9' }}>🌍 Geospatial Intelligence</h1>
-                    <p style={{ margin: "4px 0 0", color: "#94a3b8", fontSize: '0.9rem' }}>
-                        Live Monitoring: {issues.length} Issues | <span style={{ color: '#4ade80' }}>Real-time Feed Active</span>
+                    <h1 style={{ margin: 0, fontSize: '1.4rem', color: 'var(--text)' }}>Geospatial Intelligence</h1>
+                    <p style={{ margin: "4px 0 0", color: "var(--text-dim)", fontSize: '0.9rem' }}>
+                        Live Monitoring: {issues.length} Issues | <span style={{ color: 'var(--accent-2)' }}>Real-time Feed Active</span>
                     </p>
                 </div>
                 <div style={{ display: 'flex', gap: '10px' }}>
-                    <div style={{ background: 'rgba(56,189,248,0.12)', padding: '5px 15px', borderRadius: '20px', fontSize: '0.8rem', color: '#7DD3FC', fontWeight: 'bold', border: '1px solid rgba(56,189,248,0.35)' }}>
+                    <div style={{ background: 'var(--accent-soft)', padding: '5px 15px', borderRadius: '20px', fontSize: '0.8rem', color: 'var(--accent-2)', fontWeight: 'bold', border: '1px solid var(--line)' }}>
                         🛰️ Real-time Tracking
                     </div>
                 </div>
             </div>
 
-            <div className="card" style={{ padding: 0, overflow: "hidden", height: "calc(100vh - 200px)", borderRadius: '16px' }}>
+            <div className="card" style={{ padding: 0, overflow: "hidden", height: "min(70vh, 720px)", borderRadius: '16px' }}>
                 <MapContainer
                     center={defaultCenter}
                     zoom={5}
@@ -172,18 +172,18 @@ const MapView = () => {
                                                 <span className={`badge badge-${issue.status?.toLowerCase()}`} style={{ fontSize: '0.7rem' }}>
                                                     {issue.status}
                                                 </span>
-                                                <span style={{ fontSize: '0.7rem', color: '#718096' }}>#{issue.issue_id?.slice(-4)}</span>
+                                                <span style={{ fontSize: '0.7rem', color: 'var(--text-dim)' }}>#{issue.issue_id?.slice(-4)}</span>
                                             </div>
                                             <h3 style={{ margin: "0 0 5px 0", fontSize: '1.1rem', textTransform: "capitalize" }}>
                                                 {issue.issue_type}
                                             </h3>
-                                            <p style={{ margin: "0 0 10px 0", fontSize: "0.85rem", color: "#4a5568" }}>
+                                            <p style={{ margin: "0 0 10px 0", fontSize: "0.85rem", color: "var(--text-dim)" }}>
                                                 📍 {issue.address || "Location Detected"}
                                             </p>
-                                            <div style={{ borderTop: '1px solid #edf2f7', paddingTop: '10px' }}>
+                                            <div style={{ borderTop: '1px solid var(--line)', paddingTop: '10px' }}>
                                                 <Link
                                                     to={`/issues/${issue.issue_id}`}
-                                                    style={{ display: "block", textAlign: 'center', background: '#2b6cb0', color: 'white', padding: '8px', borderRadius: '6px', textDecoration: "none", fontWeight: "bold", fontSize: '0.8rem' }}
+                                                    style={{ display: "block", textAlign: 'center', background: 'var(--accent)', color: 'white', padding: '8px', borderRadius: '6px', textDecoration: "none", fontWeight: "bold", fontSize: '0.8rem' }}
                                                 >
                                                     Investigate Issue →
                                                 </Link>

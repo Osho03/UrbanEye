@@ -100,7 +100,7 @@ function AIVoiceAssistant({ aiAnalysis, issueType }) {
         <div className="ai-voice-assistant">
             <div className="assistant-header">
                 <div className="assistant-title">
-                    <span className="assistant-icon">🎙️</span>
+                    <span className="assistant-icon"></span>
                     <h4>AI Voice Assistant</h4>
                 </div>
 
@@ -138,7 +138,7 @@ function AIVoiceAssistant({ aiAnalysis, issueType }) {
             )}
 
             <div className="ai-details-panel">
-                <h5>📊 Detailed AI Analysis</h5>
+                <h5>Detailed AI Analysis</h5>
 
                 <div className="detail-grid">
                     <div className="detail-item">
@@ -185,7 +185,7 @@ function AIVoiceAssistant({ aiAnalysis, issueType }) {
                 {
                     aiAnalysis.reasoning && aiAnalysis.reasoning.length > 0 && (
                         <div className="reasoning-compact">
-                            <p className="reasoning-title">🧠 AI Reasoning:</p>
+                            <p className="reasoning-title">AI Reasoning:</p>
                             <ul className="reasoning-list-compact">
                                 {aiAnalysis.reasoning.map((reason, idx) => (
                                     <li key={idx}>{reason}</li>
@@ -198,7 +198,7 @@ function AIVoiceAssistant({ aiAnalysis, issueType }) {
 
             {!('speechSynthesis' in window) && (
                 <div className="browser-warning">
-                    ⚠️ Voice assistant not supported in this browser
+                    Voice assistant not supported in this browser
                 </div>
             )
             }

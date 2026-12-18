@@ -1,9 +1,9 @@
 import React from "react";
 
 const STYLES = {
-    loading: { color: "#94a3b8", border: "rgba(148,163,184,0.25)" },
-    empty: { color: "#cbd5e1", border: "rgba(203,213,225,0.2)" },
-    error: { color: "#fda4af", border: "rgba(244,63,94,0.35)" },
+    loading: { color: "var(--text-dim)", border: "var(--line)" },
+    empty: { color: "var(--text)", border: "var(--line)" },
+    error: { color: "var(--accent-2)", border: "rgba(226,84,84,0.45)" },
 };
 
 const LABELS = {

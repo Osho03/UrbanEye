@@ -47,18 +47,18 @@
     font-weight: 600;
     cursor: pointer;
     transition: all 0.3s ease;
-    background: linear-gradient(135deg, #667eea, #764ba2);
-    color: white;
-    box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+    background: linear-gradient(135deg, var(--accent-2), var(--accent));
+    color: var(--bg-deep);
+    box-shadow: 0 4px 12px rgba(255, 128, 106, 0.3);
 }
 
 .voice-btn:hover {
     transform: translateY(-2px);
-    box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+    box-shadow: 0 6px 20px rgba(255, 128, 106, 0.4);
 }
 
 .voice-btn.speaking {
-    background: linear-gradient(135deg, #ef4444, #dc2626);
+    background: linear-gradient(135deg, #E25454, #A52E36);
     animation: pulse 1.5s ease-in-out infinite;
 }
 
@@ -89,7 +89,7 @@
 
 /* Speaking Indicator */
 .speaking-indicator {
-    background: rgba(102, 126, 234, 0.1);
+    background: rgba(255, 128, 106, 0.1);
     padding: 15px;
     border-radius: 12px;
     margin-bottom: 20px;
@@ -107,7 +107,7 @@
 
 .sound-wave span {
     width: 4px;
-    background: linear-gradient(135deg, #667eea, #764ba2);
+    background: linear-gradient(135deg, var(--accent-2), var(--accent));
     border-radius: 2px;
     animation: wave 1s ease-in-out infinite;
 }
@@ -151,7 +151,7 @@
 
 .speaking-indicator p {
     margin: 0;
-    color: #667eea;
+    color: var(--accent-2);
     font-weight: 600;
 }
 
@@ -198,24 +198,24 @@
 }
 
 .detail-value.highlight {
-    color: #667eea;
+    color: var(--accent-2);
     font-size: 1.1rem;
     text-transform: capitalize;
 }
 
 /* Severity Colors */
 .severity-high {
-    color: #ef4444;
+    color: #E25454;
     font-weight: 700;
 }
 
 .severity-medium {
-    color: #f59e0b;
+    color: #FFB29D;
     font-weight: 700;
 }
 
 .severity-low {
-    color: #10b981;
+    color: #FF806A;
     font-weight: 700;
 }
 
@@ -230,7 +230,7 @@
 
 .confidence-fill-mini {
     height: 100%;
-    background: linear-gradient(90deg, #667eea, #764ba2);
+    background: linear-gradient(90deg, var(--accent-2), var(--accent));
     display: flex;
     align-items: center;
     justify-content: center;
@@ -262,17 +262,17 @@
 .reasoning-list-compact li {
     padding: 8px 12px;
     margin-bottom: 6px;
-    background: rgba(102, 126, 234, 0.05);
+    background: rgba(255, 128, 106, 0.05);
     border-radius: 8px;
     font-size: 0.9rem;
     color: #555;
-    border-left: 3px solid #667eea;
+    border-left: 3px solid var(--accent-2);
 }
 
 /* Browser Warning */
 .browser-warning {
     background: rgba(239, 68, 68, 0.1);
-    color: #ef4444;
+    color: #E25454;
     padding: 10px;
     border-radius: 8px;
     margin-top: 15px;

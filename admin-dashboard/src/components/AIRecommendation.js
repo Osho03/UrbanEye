@@ -58,7 +58,7 @@ function AIRecommendation({ issueId }) {
         return (
             <div className="ai-recommendation-card loading">
                 <div className="ai-header">
-                    <h3>🤖 AI Virtual City Inspector</h3>
+                    <h3>AI Virtual City Inspector</h3>
                 </div>
                 <p>Analyzing issue...</p>
             </div>
@@ -69,9 +69,9 @@ function AIRecommendation({ issueId }) {
         return (
             <div className="ai-recommendation-card error">
                 <div className="ai-header">
-                    <h3>🤖 AI Virtual City Inspector</h3>
+                    <h3>AI Virtual City Inspector</h3>
                 </div>
-                <p className="error-message">⚠️ {error}</p>
+                <p className="error-message">{error}</p>
             </div>
         );
     }
@@ -85,7 +85,7 @@ function AIRecommendation({ issueId }) {
     return (
         <div className="ai-recommendation-card">
             <div className="ai-header">
-                <h3>🤖 AI Virtual City Inspector (Advisory)</h3>
+                <h3>AI Virtual City Inspector (Advisory)</h3>
                 <button className="collapse-btn" onClick={() => setCollapsed(true)}>×</button>
             </div>
 
@@ -146,7 +146,7 @@ function AIRecommendation({ issueId }) {
 
                     {contractor_recommendations.status === 'demo_data_only' && (
                         <div className="setup-required demo-warning">
-                            <div className="setup-icon">🚧</div>
+                            <div className="setup-icon"></div>
                             <h5>Demo Data Only</h5>
                             <p>{contractor_recommendations.message}</p>
                             <p className="setup-explanation">{contractor_recommendations.explanation}</p>
@@ -158,7 +158,7 @@ function AIRecommendation({ issueId }) {
 
                     {contractor_recommendations.status === 'no_match' && (
                         <div className="setup-required no-match">
-                            <div className="setup-icon">🔍</div>
+                            <div className="setup-icon"></div>
                             <h5>No Match Found</h5>
                             <p>{contractor_recommendations.message}</p>
                             <p className="setup-explanation">{contractor_recommendations.explanation}</p>
@@ -178,7 +178,7 @@ function AIRecommendation({ issueId }) {
                                     <div key={index} className="contractor-card">
                                         <div className="contractor-header">
                                             <span className="contractor-name">{contractor.name}</span>
-                                            <span className="contractor-rating">⭐ {contractor.rating}</span>
+                                            <span className="contractor-rating">{contractor.rating}</span>
                                         </div>
                                         <p className="contractor-specialty">{contractor.specialty}</p>
                                         <div className="contractor-details">
@@ -197,7 +197,7 @@ function AIRecommendation({ issueId }) {
                                             </div>
                                         </div>
                                         <p className="contractor-reasoning">
-                                            💡 {contractor.reasoning}
+                                            {contractor.reasoning}
                                         </p>
 
                                         {/* Contact Information */}
@@ -218,7 +218,7 @@ function AIRecommendation({ issueId }) {
                                                 </a>
                                             )}
                                             {contractor.google_maps_route && (
-                                                <a href={contractor.google_maps_route} target="_blank" rel="noopener noreferrer" className="contact-link" title="Get directions" style={{ background: 'rgba(34, 197, 94, 0.1)', borderColor: 'rgba(34, 197, 94, 0.2)', color: '#22c55e' }}>
+                                                <a href={contractor.google_maps_route} target="_blank" rel="noopener noreferrer" className="contact-link" title="Get directions" style={{ background: 'var(--accent-soft)', borderColor: 'var(--line)', color: 'var(--accent-2)' }}>
                                                     🗺️ Directions
                                                 </a>
                                             )}
@@ -237,7 +237,7 @@ function AIRecommendation({ issueId }) {
             )}
             {/* AI Reasoning */}
             <div className="reasoning-section">
-                <h4>🧠 AI Reasoning</h4>
+                <h4>AI Reasoning</h4>
                 <ul className="reasoning-list">
                     {ai_analysis.reasoning.map((reason, idx) => (
                         <li key={idx}>{reason}</li>
@@ -247,7 +247,7 @@ function AIRecommendation({ issueId }) {
 
             {/* Score Breakdown */}
             <details className="score-breakdown">
-                <summary>📊 View Score Breakdown</summary>
+                <summary>View Score Breakdown</summary>
                 <div className="breakdown-grid">
                     <div>Severity: {ai_analysis.score_breakdown.severity_contribution.toFixed(1)}</div>
                     <div>Impact: {ai_analysis.score_breakdown.impact_contribution.toFixed(1)}</div>

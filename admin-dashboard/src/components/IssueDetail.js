@@ -138,10 +138,10 @@ const IssueDetail = () => {
 
                     {/* NEW: AI INSPECTOR AGENT PANEL */}
                     {aiSummary && (
-                        <div className="card" style={{ borderLeft: "5px solid #8B5CF6", background: "rgba(139,92,246,0.08)" }}>
+                        <div className="card" style={{ borderLeft: "5px solid var(--accent)", background: "var(--accent-soft)" }}>
                             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                                <h3 style={{ margin: 0, color: "#C4B5FD" }}>🤖 AI Inspector Agent</h3>
-                                <button onClick={speakSummary} className="btn" style={{ background: "#8B5CF6", color: "white", padding: "5px 10px", fontSize: "0.8rem" }}>
+                                <h3 style={{ margin: 0, color: "var(--accent-2)" }}>AI Inspector Agent</h3>
+                                <button onClick={speakSummary} className="btn" style={{ background: "var(--accent)", color: "white", padding: "5px 10px", fontSize: "0.8rem" }}>
                                     🎤 Explain This
                                 </button>
                             </div>
@@ -152,19 +152,19 @@ const IssueDetail = () => {
                                         width: "60px", height: "60px", borderRadius: "50%",
                                         border: "1px solid rgba(255,255,255,0.15)",
                                         boxShadow: "0 4px 16px rgba(139,92,246,0.3)",
-                                        background: aiSummary.priority_score > 75 ? "linear-gradient(135deg,#F43F5E,#FB7185)" : "linear-gradient(135deg,#22C55E,#4ADE80)",
+                                        background: aiSummary.priority_score > 75 ? "linear-gradient(135deg,#F43F5E,#FB7185)" : "linear-gradient(135deg,var(--accent),var(--accent-2))",
                                         color: "white", display: "flex", alignItems: "center", justifyContent: "center",
                                         fontWeight: "bold", fontSize: "1.2rem"
                                     }}>
                                         {aiSummary.priority_score}
                                     </div>
-                                    <small style={{ color: "#94a3b8" }}>Priority</small>
+                                    <small style={{ color: "var(--text-dim)" }}>Priority</small>
                                 </div>
                                 <div style={{ flex: 1 }}>
-                                    <p style={{ margin: "0", fontWeight: "bold", color: "#f1f5f9" }}>{aiSummary.suggested_action}</p>
+                                    <p style={{ margin: "0", fontWeight: "bold", color: "var(--text)" }}>{aiSummary.suggested_action}</p>
                                     <div style={{ marginTop: "0.5rem" }}>
                                         {aiSummary.explanations.map((exp, idx) => (
-                                            <p key={idx} style={{ margin: "2px 0", fontSize: "0.85rem", color: "#cbd5e1" }}>
+                                            <p key={idx} style={{ margin: "2px 0", fontSize: "0.85rem", color: "var(--text)" }}>
                                                 {exp}
                                             </p>
                                         ))}
@@ -174,20 +174,20 @@ const IssueDetail = () => {
                         </div>
                     )}
 
-                    <div className="card" style={{ borderLeft: "5px solid #38BDF8", background: "rgba(56,189,248,0.08)" }}>
-                        <h3 style={{ margin: 0, color: "#7DD3FC" }}>📊 Impact Intelligence</h3>
+                    <div className="card" style={{ borderLeft: "5px solid var(--accent)", background: "var(--accent-soft)" }}>
+                        <h3 style={{ margin: 0, color: "var(--accent-2)" }}>Impact Intelligence</h3>
                         <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "10px", marginTop: "1rem" }}>
                             <div style={{ padding: "10px", background: "rgba(255,255,255,0.05)", borderRadius: "10px", textAlign: "center", border: "1px solid rgba(255,255,255,0.1)" }}>
-                                <small style={{ color: "#94a3b8", display: "block" }}>Repair Cost</small>
-                                <strong style={{ fontSize: "1.1rem", color: "#4ADE80" }}>₹{issue.estimated_repair_cost || 0}</strong>
+                                <small style={{ color: "var(--text-dim)", display: "block" }}>Repair Cost</small>
+                                <strong style={{ fontSize: "1.1rem", color: "var(--accent-2)" }}>₹{issue.estimated_repair_cost || 0}</strong>
                             </div>
                             <div style={{ padding: "10px", background: "rgba(255,255,255,0.05)", borderRadius: "10px", textAlign: "center", border: "1px solid rgba(255,255,255,0.1)" }}>
-                                <small style={{ color: "#94a3b8", display: "block" }}>Affected Pop.</small>
+                                <small style={{ color: "var(--text-dim)", display: "block" }}>Affected Pop.</small>
                                 <strong style={{ fontSize: "1.1rem", color: "#FB923C" }}>{issue.affected_population || 0}</strong>
                             </div>
                             <div style={{ padding: "10px", background: "rgba(255,255,255,0.05)", borderRadius: "10px", textAlign: "center", border: "1px solid rgba(255,255,255,0.1)", gridColumn: "span 2" }}>
-                                <small style={{ color: "#94a3b8", display: "block" }}>Impact Radius</small>
-                                <strong style={{ fontSize: "1.1rem", color: "#7DD3FC" }}>{issue.impact_radius || 0} Meters</strong>
+                                <small style={{ color: "var(--text-dim)", display: "block" }}>Impact Radius</small>
+                                <strong style={{ fontSize: "1.1rem", color: "var(--accent-2)" }}>{issue.impact_radius || 0} Meters</strong>
                             </div>
                         </div>
                     </div>
@@ -201,7 +201,7 @@ const IssueDetail = () => {
                                     src={imageUrl}
                                     controls
                                     className="detail-image"
-                                    style={{ width: "100%", maxHeight: "400px", objectFit: "contain", backgroundColor: "#020617" }}
+                                    style={{ width: "100%", maxHeight: "400px", objectFit: "contain", backgroundColor: "var(--bg-deep)" }}
                                 >
                                     Your browser does not support videos.
                                 </video>
@@ -212,12 +212,12 @@ const IssueDetail = () => {
                                             <div style={{
                                                 fontSize: "0.8rem",
                                                 fontWeight: "600",
-                                                color: "#7DD3FC",
+                                                color: "var(--accent-2)",
                                                 marginBottom: "0.4rem",
                                                 textTransform: "uppercase",
                                                 letterSpacing: "0.04em"
                                             }}>
-                                                🤖 AI Detection View
+                                                AI Detection View
                                                 {issue.severity_details?.confidence != null &&
                                                     ` · ${(issue.severity_details.confidence * 100).toFixed(0)}% confidence`}
                                             </div>
@@ -234,7 +234,7 @@ const IssueDetail = () => {
                                             <div style={{
                                                 fontSize: "0.8rem",
                                                 fontWeight: "600",
-                                                color: "#94a3b8",
+                                                color: "var(--text-dim)",
                                                 margin: annotatedUrl ? "0.8rem 0 0.4rem" : "0 0 0.4rem",
                                                 textTransform: "uppercase",
                                                 letterSpacing: "0.04em"
@@ -259,7 +259,7 @@ const IssueDetail = () => {
                                 borderRadius: "12px",
                                 border: "2px dashed rgba(255,255,255,0.2)"
                             }}>
-                                <p style={{ margin: 0, color: "#94a3b8" }}>No visual evidence uploaded.</p>
+                                <p style={{ margin: 0, color: "var(--text-dim)" }}>No visual evidence uploaded.</p>
                             </div>
                         )}
 
@@ -295,7 +295,7 @@ const IssueDetail = () => {
                                                     </span>
                                                 ) : issue.forensics_data.status === "Stale" ? (
                                                     <span style={{ color: "red", fontWeight: "bold" }}>
-                                                        ⚠️ {issue.forensics_data.details}
+                                                        {issue.forensics_data.details}
                                                     </span>
                                                 ) : issue.forensics_data.status === "Suspicious" ? (
                                                     <span style={{ color: "red", fontWeight: "bold" }}>
@@ -329,21 +329,21 @@ const IssueDetail = () => {
                             <div style={{
                                 marginTop: "1rem",
                                 padding: "1rem",
-                                backgroundColor: "rgba(34,197,94,0.1)",
+                                backgroundColor: "var(--accent-soft)",
                                 border: "1px solid rgba(74,222,128,0.35)",
                                 borderRadius: "10px"
                             }}>
-                                <strong style={{ color: "#4ADE80", display: "flex", alignItems: "center", gap: "5px" }}>
+                                <strong style={{ color: "var(--accent-2)", display: "flex", alignItems: "center", gap: "5px" }}>
                                     🎤 Voice Note (Valid Evidence)
                                 </strong>
-                                <p style={{ margin: "0.5rem 0 0", fontStyle: "italic", color: "#e2e8f0" }}>"{issue.voice_transcript}"</p>
+                                <p style={{ margin: "0.5rem 0 0", fontStyle: "italic", color: "var(--text)" }}>"{issue.voice_transcript}"</p>
                             </div>
                         )}
 
                         <p style={{ marginTop: "1rem" }}><strong>Reported:</strong> {new Date(issue.created_at).toLocaleString()}</p>
                     </div>
 
-                    <h3>🛡️ Admin Actions</h3>
+                    <h3>Admin Actions</h3>
 
                     <div style={{ marginBottom: "1.5rem" }}>
                         <label style={{ display: "block", marginBottom: "0.5rem", fontWeight: "600" }}>Admin Verification</label>
@@ -374,7 +374,7 @@ const IssueDetail = () => {
                                 onClick={() => handleStatusUpdate("Assigned")}
                                 disabled={processing || issue.status === "Assigned"}
                                 className="btn"
-                                style={{ background: "#4299e1", color: "white" }}
+                                style={{ background: "var(--accent)", color: "white" }}
                             >
                                 Assign
                             </button>
@@ -382,7 +382,7 @@ const IssueDetail = () => {
                                 onClick={() => handleStatusUpdate("In Progress")}
                                 disabled={processing || issue.status === "In Progress"}
                                 className="btn"
-                                style={{ background: "#ecc94b", color: "black" }}
+                                style={{ background: "var(--accent-2)", color: "black" }}
                             >
                                 In Progress
                             </button>
@@ -390,7 +390,7 @@ const IssueDetail = () => {
                                 onClick={() => handleStatusUpdate("Resolved")}
                                 disabled={processing || issue.status === "Resolved"}
                                 className="btn"
-                                style={{ background: "#48bb78", color: "white" }}
+                                style={{ background: "var(--accent)", color: "white" }}
                             >
                                 Resolve
                             </button>
@@ -411,7 +411,7 @@ const IssueDetail = () => {
                             value={remarks}
                             onChange={(e) => setRemarks(e.target.value)}
                             placeholder="Add notes for other admins..."
-                            style={{ width: "100%", padding: "0.75rem", borderRadius: "10px", border: "1px solid rgba(255,255,255,0.12)", background: "rgba(255,255,255,0.05)", minHeight: "80px", color: "#f1f5f9" }}
+                            style={{ width: "100%", padding: "0.75rem", borderRadius: "10px", border: "1px solid rgba(255,255,255,0.12)", background: "rgba(255,255,255,0.05)", minHeight: "80px", color: "var(--text)" }}
                         />
                     </div>
 
@@ -425,7 +425,7 @@ const IssueDetail = () => {
                     <div style={{ display: "flex", gap: "20px", flexWrap: "wrap" }}>
                         {/* Depth Map */}
                         <div style={{ flex: 1, minWidth: "280px" }}>
-                            <p style={{ fontSize: "0.9rem", color: "#94a3b8" }}>AI Depth Map & Topology</p>
+                            <p style={{ fontSize: "0.9rem", color: "var(--text-dim)" }}>AI Depth Map & Topology</p>
                             {(() => {
                                 return (
                                     <img
@@ -440,17 +440,17 @@ const IssueDetail = () => {
 
                         {/* Metrics */}
                         <div style={{ flex: 1, display: "flex", flexDirection: "column", justifyContent: "center", minWidth: "240px" }}>
-                            <div className="metric-box" style={{ marginBottom: "10px", padding: "10px", background: "rgba(56,189,248,0.08)", border: "1px solid rgba(56,189,248,0.2)", borderRadius: "10px" }}>
-                                <strong style={{ color: "#7DD3FC" }}>Est. Volume:</strong>
-                                <div style={{ fontSize: "1.2rem", fontWeight: "bold", color: "#f1f5f9" }}>{issue.volumetric_data.volume_liters} Liters</div>
+                            <div className="metric-box" style={{ marginBottom: "10px", padding: "10px", background: "var(--accent-soft)", border: "1px solid var(--line)", borderRadius: "10px" }}>
+                                <strong style={{ color: "var(--accent-2)" }}>Est. Volume:</strong>
+                                <div style={{ fontSize: "1.2rem", fontWeight: "bold", color: "var(--text)" }}>{issue.volumetric_data.volume_liters} Liters</div>
                             </div>
-                            <div className="metric-box" style={{ marginBottom: "10px", padding: "10px", background: "rgba(34,197,94,0.08)", border: "1px solid rgba(34,197,94,0.2)", borderRadius: "10px" }}>
-                                <strong style={{ color: "#4ADE80" }}>Material Needed (Asphalt):</strong>
-                                <div style={{ fontSize: "1.2rem", fontWeight: "bold", color: "#f1f5f9" }}>{issue.volumetric_data.material_kg} Kg</div>
+                            <div className="metric-box" style={{ marginBottom: "10px", padding: "10px", background: "var(--accent-soft)", border: "1px solid var(--line)", borderRadius: "10px" }}>
+                                <strong style={{ color: "var(--accent-2)" }}>Material Needed (Asphalt):</strong>
+                                <div style={{ fontSize: "1.2rem", fontWeight: "bold", color: "var(--text)" }}>{issue.volumetric_data.material_kg} Kg</div>
                             </div>
                             <div className="metric-box" style={{ padding: "10px", background: "rgba(251,146,60,0.08)", border: "1px solid rgba(251,146,60,0.2)", borderRadius: "10px" }}>
                                 <strong style={{ color: "#FB923C" }}>Est. Repair Cost:</strong>
-                                <div style={{ fontSize: "1.2rem", fontWeight: "bold", color: "#f1f5f9" }}>₹{issue.volumetric_data.repair_cost}</div>
+                                <div style={{ fontSize: "1.2rem", fontWeight: "bold", color: "var(--text)" }}>₹{issue.volumetric_data.repair_cost}</div>
                             </div>
                         </div>
                     </div>

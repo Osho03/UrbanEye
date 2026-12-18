@@ -2,20 +2,20 @@ import { useEffect, useRef, useState } from "react";
 import { streamUrl, mediaUrl } from "../services/api";
 
 const TYPE_COLORS = {
-  pothole: "#E53E3E",
-  garbage: "#DD6B20",
-  water_leak: "#3182CE",
-  drainage: "#805AD5",
-  streetlight: "#D69E2E",
-  sidewalk_damage: "#38A169",
-  unknown: "#718096",
+  pothole: "#FF806A",
+  garbage: "#FFB29D",
+  water_leak: "#E25454",
+  drainage: "#A52E36",
+  streetlight: "#FFE5DE",
+  sidewalk_damage: "#D96B6B",
+  unknown: "#C58B7F",
 };
 
 const SEVERITY_COLORS = {
-  Critical: "#C53030",
-  High: "#E53E3E",
-  Medium: "#DD6B20",
-  Low: "#38A169",
+  Critical: "#A52E36",
+  High: "#E25454",
+  Medium: "#FF806A",
+  Low: "#FFB29D",
 };
 
 const typeLabel = (raw) => {
@@ -94,31 +94,31 @@ const LiveFeed = () => {
       padding: "1.5rem",
       boxShadow: "0 8px 32px rgba(0,0,0,0.18)",
       marginBottom: "2rem",
-      borderLeft: connected ? "4px solid #4ADE80" : "4px solid #FB923C"
+      borderLeft: connected ? "4px solid var(--accent-2)" : "4px solid #FB923C"
     }}>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "0.5rem" }}>
         <div>
-          <h3 style={{ margin: 0, fontSize: "1rem", fontWeight: 600, color: "#f1f5f9", display: "flex", alignItems: "center", gap: "8px" }}>
+          <h3 style={{ margin: 0, fontSize: "1rem", fontWeight: 600, color: "var(--text)", display: "flex", alignItems: "center", gap: "8px" }}>
             <span style={{
               width: "10px", height: "10px", borderRadius: "50%",
-              background: connected ? "#4ADE80" : "#FB923C",
+              background: connected ? "var(--accent-2)" : "#FB923C",
               boxShadow: connected ? "0 0 0 4px rgba(74,222,128,0.2)" : "0 0 0 4px rgba(251,146,60,0.2)",
               animation: connected ? "pulse 1.6s infinite" : "none"
             }} />
             Live Citizen Feed
           </h3>
-          <p style={{ margin: "4px 0 0", fontSize: "0.85rem", color: "#94a3b8" }}>
+          <p style={{ margin: "4px 0 0", fontSize: "0.85rem", color: "var(--text-dim)" }}>
             {connected ? "Real-time streaming from MongoDB · new reports appear instantly" : "Reconnecting to live stream…"}
           </p>
         </div>
         <div style={{ display: "flex", gap: "10px", alignItems: "center" }}>
           <span style={{
-            background: "rgba(34,197,94,0.15)", color: "#4ADE80", border: "1px solid rgba(74,222,128,0.35)",
+            background: "var(--accent-soft)", color: "var(--accent-2)", border: "1px solid var(--line)",
             padding: "5px 14px", borderRadius: "20px", fontSize: "0.8rem", fontWeight: "bold"
           }}>
             {connected ? "🟢 LIVE" : "🔄 RECONNECTING"}
           </span>
-          <span style={{ background: "rgba(56,189,248,0.15)", color: "#7DD3FC", border: "1px solid rgba(56,189,248,0.35)",
+          <span style={{ background: "var(--accent-soft)", color: "var(--accent-2)", border: "1px solid var(--line)",
             padding: "5px 14px", borderRadius: "20px", fontSize: "0.85rem", fontWeight: "bold" }}>
             +{arrivals} this session
           </span>
@@ -131,7 +131,7 @@ const LiveFeed = () => {
         display: "flex", flexDirection: "column", gap: "0.5rem"
       }}>
         {items.length === 0 && (
-          <div style={{ textAlign: "center", padding: "2.5rem", color: "#94a3b8", background: "rgba(255,255,255,0.04)", borderRadius: "10px", border: "1px dashed rgba(255,255,255,0.15)" }}>
+          <div style={{ textAlign: "center", padding: "2.5rem", color: "var(--text-dim)", background: "rgba(255,255,255,0.04)", borderRadius: "10px", border: "1px dashed rgba(255,255,255,0.15)" }}>
             Waiting for the first report to stream in…
           </div>
         )}
@@ -158,7 +158,7 @@ const LiveFeed = () => {
               />
               <div style={{ flex: 1, minWidth: 0 }}>
                 <div style={{ display: "flex", alignItems: "center", gap: "6px", flexWrap: "wrap" }}>
-                  <span style={{ fontWeight: 700, color: TYPE_COLORS[type] || "#f1f5f9", textTransform: "capitalize" }}>
+                  <span style={{ fontWeight: 700, color: TYPE_COLORS[type] || "var(--text)", textTransform: "capitalize" }}>
                     {type.replace(/_/g, " ")}
                   </span>
                   <span style={{
@@ -168,19 +168,19 @@ const LiveFeed = () => {
                     {sev}
                   </span>
                   <span style={{
-                    background: "rgba(255,255,255,0.08)", color: "#cbd5e1",
+                    background: "rgba(255,255,255,0.08)", color: "var(--text-dim)",
                     fontSize: "0.68rem", padding: "1px 8px", borderRadius: "10px", fontWeight: 600
                   }}>
                     {status}
                   </span>
                 </div>
-                <div style={{ fontSize: "0.78rem", color: "#94a3b8", marginTop: "2px", display: "flex", gap: "10px", flexWrap: "wrap" }}>
+                <div style={{ fontSize: "0.78rem", color: "var(--text-dim)", marginTop: "2px", display: "flex", gap: "10px", flexWrap: "wrap" }}>
                   {issue.estimated_repair_cost > 0 && <span>₹{issue.estimated_repair_cost}</span>}
                   {issue.affected_population > 0 && <span>👥 {issue.affected_population}</span>}
                   {issue.address && <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", maxWidth: "180px" }}>📍 {issue.address}</span>}
                 </div>
               </div>
-              <div style={{ textAlign: "right", fontSize: "0.75rem", color: "#94a3b8", whiteSpace: "nowrap" }}>
+              <div style={{ textAlign: "right", fontSize: "0.75rem", color: "var(--text-dim)", whiteSpace: "nowrap" }}>
                 {timeAgo(issue.created_at)}
               </div>
             </div>

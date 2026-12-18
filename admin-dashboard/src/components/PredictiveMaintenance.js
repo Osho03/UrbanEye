@@ -1,67 +1,76 @@
 import { useState, useEffect } from "react";
 import api from "../services/api";
+import StateBlock from "./StateBlock";
 
 const PredictiveMaintenance = () => {
     const [hotspots, setHotspots] = useState([]);
     const [loading, setLoading] = useState(true);
+    const [error, setError] = useState(false);
+
+    const fetchHotspots = async (showLoading = false) => {
+        if (showLoading) { setLoading(true); setError(false); }
+        try {
+            const res = await api.getHotspots();
+            setHotspots(res.data);
+            setError(false);
+            setLoading(false);
+        } catch (err) {
+            console.error("Error fetching hotspots:", err);
+            setError(true);
+            setLoading(false);
+        }
+    };
 
     useEffect(() => {
-        const fetchHotspots = async () => {
-            try {
-                const res = await api.getHotspots();
-                setHotspots(res.data);
-                setLoading(false);
-            } catch (err) {
-                console.error("Error fetching hotspots:", err);
-                setLoading(false);
-            }
-        };
-
-        fetchHotspots();
-        // Poll every 30 seconds
-        const interval = setInterval(fetchHotspots, 30000);
+        fetchHotspots(true);
+        const interval = setInterval(() => fetchHotspots(false), 30000);
         return () => clearInterval(interval);
     }, []);
 
-    if (loading) return <div className="card">Loading Intelligence...</div>;
+    if (loading) return <StateBlock variant="loading" />;
+    if (error) return <StateBlock variant="error" onRetry={() => fetchHotspots(true)} />;
 
     if (hotspots.length === 0) {
         return (
-            <div className="card" style={{ borderLeft: "4px solid #48bb78" }}>
-                <h3 style={{ marginTop: 0 }}>🧠 Predictive AI</h3>
-                <p>No critical hotspots detected. City maintenance is stable.</p>
+            <div className="card" style={{ borderLeft: "4px solid var(--accent)" }}>
+                <h3 style={{ marginTop: 0, fontSize: "0.85rem", color: "var(--accent-2)", textTransform: "uppercase", letterSpacing: "0.08em" }}>
+                    Predictive AI
+                </h3>
+                <p style={{ color: "var(--text-dim)", margin: 0 }}>No critical hotspots detected. City maintenance is stable.</p>
             </div>
         );
     }
 
     return (
-        <div className="card" style={{ borderLeft: "4px solid #f43f5e", background: "rgba(244,63,94,0.06)" }}>
-            <h3 style={{ marginTop: 0, color: "#FB7185", display: "flex", alignItems: "center", gap: "10px" }}>
-                🧠 Predictive Maintenance Required
+        <div className="card" style={{ borderLeft: "4px solid var(--accent)", background: "var(--accent-soft)" }}>
+            <h3 style={{
+                marginTop: 0, color: "var(--accent-2)", display: "flex",
+                alignItems: "center", gap: "10px", flexWrap: "wrap",
+                fontSize: "0.85rem", textTransform: "uppercase", letterSpacing: "0.08em"
+            }}>
+                Predictive Maintenance Required
                 <span className="badge badge-pending">{hotspots.length} Zones</span>
             </h3>
 
             <div style={{ display: "flex", flexDirection: "column", gap: "1rem" }}>
                 {hotspots.map((hotspot, index) => (
                     <div key={index} style={{
-                        background: "rgba(255,255,255,0.05)",
-                        padding: "1rem",
-                        borderRadius: "10px",
-                        border: "1px solid rgba(244,63,94,0.35)"
+                        background: "rgba(37,9,14,0.25)", padding: "1rem",
+                        borderRadius: "10px", border: "1px solid var(--line)"
                     }}>
-                        <h4 style={{ margin: "0 0 0.5rem 0", color: "#FDA4AF" }}>
-                            ⚠️ {hotspot.recommendation}
+                        <h4 style={{ margin: "0 0 0.5rem 0", color: "var(--accent-2)" }}>
+                            {hotspot.recommendation}
                         </h4>
-                        <div style={{ fontSize: "0.9rem", color: "#cbd5e1" }}>
+                        <div style={{ fontSize: "0.9rem", color: "var(--text-dim)" }}>
                             <p style={{ margin: "0.25rem 0" }}>
-                                <strong>Density:</strong> {hotspot.count} issues within {hotspot.radius}m
+                                <strong style={{ color: "var(--text)" }}>Density:</strong> {hotspot.count} issues within {hotspot.radius}m
                             </p>
                             <p style={{ margin: "0.25rem 0" }}>
-                                <strong>Location:</strong> {hotspot.center.lat.toFixed(5)}, {hotspot.center.lon.toFixed(5)}
+                                <strong style={{ color: "var(--text)" }}>Location:</strong> {hotspot.center.lat.toFixed(5)}, {hotspot.center.lon.toFixed(5)}
                             </p>
-                            <div style={{ marginTop: "0.5rem", display: "flex", gap: "0.5rem" }}>
+                            <div style={{ marginTop: "0.5rem", display: "flex", gap: "0.5rem", flexWrap: "wrap" }}>
                                 {Object.entries(hotspot.types).map(([type, count]) => (
-                                    <span key={type} className="badge" style={{ background: "#edf2f7", color: "#2d3748" }}>
+                                    <span key={type} className="badge" style={{ background: "var(--surface-strong)", color: "var(--text)" }}>
                                         {count} {type}
                                     </span>
                                 ))}

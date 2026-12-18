@@ -67,14 +67,14 @@ const IssueList = () => {
         <div>
             <div className="header" style={{ padding: '1.2rem 1.5rem', marginBottom: '1.5rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.75rem' }}>
                 <div>
-                    <h1 style={{ margin: 0, fontSize: '1.4rem', color: '#f1f5f9' }}>🛡️ Issue Management Intelligence</h1>
-                    <p style={{ margin: "4px 0 0", color: "#94a3b8", fontSize: '0.9rem' }}>
+                    <h1 style={{ margin: 0, fontSize: '1.4rem', color: 'var(--text)' }}>Issue Management Intelligence</h1>
+                    <p style={{ margin: "4px 0 0", color: "var(--text-dim)", fontSize: '0.9rem' }}>
                         Autonomous Monitoring: {issues.length} Active Incidents
                     </p>
                 </div>
                 <div style={{ display: 'flex', gap: '10px' }}>
-                    <div style={{ background: 'rgba(34,197,94,0.15)', padding: '5px 15px', borderRadius: '20px', fontSize: '0.8rem', color: '#4ade80', fontWeight: 'bold', border: '1px solid rgba(74,222,128,0.35)', display: 'flex', alignItems: 'center', gap: '5px' }}>
-                        <span style={{ width: '8px', height: '8px', background: '#4ade80', borderRadius: '50%', display: 'inline-block' }}></span>
+                    <div style={{ background: 'var(--accent-soft)', padding: '5px 15px', borderRadius: '20px', fontSize: '0.8rem', color: 'var(--accent-2)', fontWeight: 'bold', border: '1px solid var(--line)', display: 'flex', alignItems: 'center', gap: '5px' }}>
+                        <span style={{ width: '8px', height: '8px', background: 'var(--accent-2)', borderRadius: '50%', display: 'inline-block' }}></span>
                         Live Signal
                     </div>
                     <button onClick={fetchIssues} className="btn btn-primary" style={{ padding: '8px 16px', fontSize: '0.85rem' }}>
@@ -92,12 +92,12 @@ const IssueList = () => {
                             onChange={(e) => setSearch(e.target.value)}
                             style={{ width: '100%', padding: "0.75rem 1rem 0.75rem 2.5rem", borderRadius: "10px", border: "1px solid rgba(255,255,255,0.12)", background: "rgba(255,255,255,0.06)" }}
                         />
-                        <span style={{ position: 'absolute', left: '12px', top: '50%', transform: 'translateY(-50%)', opacity: 0.4 }}>🔍</span>
+                        <span style={{ position: 'absolute', left: '12px', top: '50%', transform: 'translateY(-50%)', opacity: 0.4 }}></span>
                     </div>
                     <select
                         value={filter}
                         onChange={(e) => setFilter(e.target.value)}
-                        style={{ padding: "0.5rem 1rem", borderRadius: "10px", border: "1px solid rgba(255,255,255,0.12)", background: 'rgba(255,255,255,0.06)', fontWeight: '600', color: '#e2e8f0' }}
+                        style={{ padding: "0.5rem 1rem", borderRadius: "10px", border: "1px solid rgba(255,255,255,0.12)", background: 'rgba(255,255,255,0.06)', fontWeight: '600', color: 'var(--text)' }}
                     >
                         <option value="All" style={{ background: '#0f172a' }}>All Intelligence Tags</option>
                         <option value="Pending" style={{ background: '#0f172a' }}>🔴 Pending Review</option>
@@ -158,20 +158,20 @@ const IssueList = () => {
                                             )}
                                         </td>
                                         <td style={{ verticalAlign: 'middle' }}>
-                                            <div style={{ maxWidth: "200px", fontWeight: '500', color: '#e2e8f0' }}>
-                                                {issue.description || <em style={{ color: "#94a3b8" }}>Encrypted or Null</em>}
+                                            <div style={{ maxWidth: "200px", fontWeight: '500', color: 'var(--text)' }}>
+                                                {issue.description || <em style={{ color: "var(--text-dim)" }}>Encrypted or Null</em>}
                                             </div>
                                         </td>
                                         <td style={{ verticalAlign: 'middle' }}>
                                             <div style={{ display: 'flex', alignItems: 'center', gap: '5px' }}>
-                                                <span style={{ fontWeight: "700", color: '#f1f5f9', textTransform: "capitalize" }}>
+                                                <span style={{ fontWeight: "700", color: 'var(--text)', textTransform: "capitalize" }}>
                                                     {getIssueTypeString(issue.issue_type)}
                                                 </span>
-                                                {issue.verified && <span title="AI Verified" style={{ fontSize: '1rem' }}>🛡️</span>}
+                                                {issue.verified && <span title="AI Verified" style={{ fontSize: '1rem' }}></span>}
                                             </div>
                                         </td>
-                                        <td style={{ verticalAlign: 'middle', color: '#94a3b8', fontSize: '0.9rem' }}>{issue.assigned_department || "Awaiting Dispatch"}</td>
-                                        <td style={{ verticalAlign: 'middle', color: '#94a3b8', fontSize: '0.85rem' }}>
+                                        <td style={{ verticalAlign: 'middle', color: 'var(--text-dim)', fontSize: '0.9rem' }}>{issue.assigned_department || "Awaiting Dispatch"}</td>
+                                        <td style={{ verticalAlign: 'middle', color: 'var(--text-dim)', fontSize: '0.85rem' }}>
                                             {issue.created_at ? new Date(issue.created_at).toLocaleString() : "Syncing..."}
                                         </td>
                                         <td style={{ verticalAlign: 'middle' }}>
@@ -183,9 +183,9 @@ const IssueList = () => {
                                             <Link
                                                 to={`/issues/${issue.issue_id}`}
                                                 className="btn"
-                                                style={{ background: 'rgba(255,255,255,0.06)', color: '#e2e8f0', textDecoration: "none", fontSize: "0.8rem", padding: "8px 12px", borderRadius: '10px', border: '1px solid rgba(255,255,255,0.12)', fontWeight: 'bold', transition: 'all 0.2s' }}
+                                                style={{ background: 'rgba(255,255,255,0.06)', color: 'var(--text)', textDecoration: "none", fontSize: "0.8rem", padding: "8px 12px", borderRadius: '10px', border: '1px solid rgba(255,255,255,0.12)', fontWeight: 'bold', transition: 'all 0.2s' }}
                                             >
-                                                Inspect 🔍
+                                                Inspect 
                                             </Link>
                                         </td>
                                     </tr>
@@ -196,8 +196,8 @@ const IssueList = () => {
                                 <tr>
                                     <td colSpan="7" style={{ textAlign: "center", padding: "5rem 2rem" }}>
                                         <div style={{ fontSize: '3rem', marginBottom: '1rem', opacity: 0.8 }}>📡</div>
-                                        <h3 style={{ margin: 0, color: '#e2e8f0' }}>Synchronizing Real-time Feed...</h3>
-                                        <p style={{ color: '#94a3b8', marginTop: '0.5rem' }}>The database is clean and waiting for the next user report.</p>
+                                        <h3 style={{ margin: 0, color: 'var(--text)' }}>Synchronizing Real-time Feed...</h3>
+                                        <p style={{ color: 'var(--text-dim)', marginTop: '0.5rem' }}>The database is clean and waiting for the next user report.</p>
                                         <button onClick={fetchIssues} className="btn btn-primary" style={{ marginTop: '1.5rem' }}>Check for New Signals</button>
                                     </td>
                                 </tr>

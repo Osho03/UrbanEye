@@ -37,10 +37,10 @@ const SeasonalPatterns = () => {
     if (data.status !== "ok") {
         return (
             <div className="card" style={{ borderRadius: "16px", padding: "1.5rem" }}>
-                <h3 style={{ margin: "0 0 0.5rem", fontSize: "1rem", fontWeight: 600, color: "#f1f5f9" }}>
-                    📊 Seasonal Intelligence
+                <h3 style={{ margin: "0 0 0.5rem", fontSize: "1rem", fontWeight: 600, color: "var(--text)" }}>
+                    Seasonal Intelligence
                 </h3>
-                <p style={{ color: "#94a3b8", margin: 0 }}>{data.message}</p>
+                <p style={{ color: "var(--text-dim)", margin: 0 }}>{data.message}</p>
             </div>
         );
     }
@@ -57,10 +57,10 @@ const SeasonalPatterns = () => {
             border: "1px solid rgba(255,255,255,0.1)"
         }}>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", flexWrap: "wrap" }}>
-                <h3 style={{ margin: "0 0 0.2rem", fontSize: "1rem", fontWeight: 600, color: "#f1f5f9" }}>
-                    📊 Seasonal Intelligence
+                <h3 style={{ margin: "0 0 0.2rem", fontSize: "1rem", fontWeight: 600, color: "var(--text)" }}>
+                    Seasonal Intelligence
                 </h3>
-                <span style={{ fontSize: "0.75rem", color: "#94a3b8" }}>
+                <span style={{ fontSize: "0.75rem", color: "var(--text-dim)" }}>
                     mined from {data.total_analyzed} reports (12 months)
                 </span>
             </div>
@@ -69,7 +69,7 @@ const SeasonalPatterns = () => {
             <div style={{ marginTop: "1rem", overflowX: "auto" }}>
                 {Object.entries(data.monthly_matrix).map(([type, counts]) => (
                     <div key={type} style={{ display: "flex", alignItems: "center", gap: "8px", marginBottom: "6px" }}>
-                        <span style={{ width: "130px", fontSize: "0.78rem", fontWeight: 500, color: "#cbd5e1" }}>
+                        <span style={{ width: "130px", fontSize: "0.78rem", fontWeight: 500, color: "var(--text-dim)" }}>
                             {type.replace(/_/g, " ")}
                         </span>
                         <div style={{ display: "flex", gap: "3px", flex: 1, minWidth: "420px" }}>
@@ -77,7 +77,7 @@ const SeasonalPatterns = () => {
                                 <div key={i} title={`${MONTHS[i]}: ${c}`}
                                     style={{
                                         flex: 1, height: "16px", borderRadius: "3px",
-                                        backgroundColor: TYPE_COLORS[type] || "#718096",
+                                        backgroundColor: TYPE_COLORS[type] || "#8E2C38",
                                         opacity: c === 0 ? 0.08 : 0.25 + (c / maxCount) * 0.75
                                     }} />
                             ))}
@@ -88,7 +88,7 @@ const SeasonalPatterns = () => {
                     <span style={{ width: "130px" }}></span>
                     <div style={{ display: "flex", gap: "3px", flex: 1, minWidth: "420px" }}>
                         {MONTHS.map((m) => (
-                            <span key={m} style={{ flex: 1, textAlign: "center", fontSize: "0.62rem", color: "#A0AEC0" }}>{m}</span>
+                            <span key={m} style={{ flex: 1, textAlign: "center", fontSize: "0.62rem", color: "var(--text-dim)" }}>{m}</span>
                         ))}
                     </div>
                 </div>
@@ -97,29 +97,29 @@ const SeasonalPatterns = () => {
             {/* Spikes + recommendations */}
             <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))", gap: "1rem", marginTop: "1.2rem" }}>
                 <div>
-                    <div style={{ fontSize: "0.78rem", fontWeight: 700, color: "#2D3748", marginBottom: "0.4rem", textTransform: "uppercase" }}>
-                        🔥 Detected Spikes
+                    <div style={{ fontSize: "0.78rem", fontWeight: 700, color: "var(--text)", marginBottom: "0.4rem", textTransform: "uppercase" }}>
+                        Detected Spikes
                     </div>
-                    {data.spikes.length === 0 && <span style={{ color: "#A0AEC0", fontSize: "0.85rem" }}>No significant spikes.</span>}
+                    {data.spikes.length === 0 && <span style={{ color: "var(--text-dim)", fontSize: "0.85rem" }}>No significant spikes.</span>}
                     {data.spikes.slice(0, 4).map((s, i) => (
                         <div key={i} style={{ display: "flex", gap: "8px", alignItems: "center", marginBottom: "6px", fontSize: "0.85rem" }}>
                             <span style={{
-                                background: "#FFF5F5", color: "#C53030", fontWeight: 700,
+                                background: "var(--accent-soft)", color: "var(--accent-2)", fontWeight: 700,
                                 borderRadius: "6px", padding: "2px 7px", fontSize: "0.75rem"
                             }}>+{s.uplift_pct}%</span>
-                            <span style={{ color: "#4A5568" }}>{s.issue_type.replace(/_/g, " ")} in <b>{s.month}</b> ({s.count} reports)</span>
+                            <span style={{ color: "var(--text-dim)" }}>{s.issue_type.replace(/_/g, " ")} in <b>{s.month}</b> ({s.count} reports)</span>
                         </div>
                     ))}
                 </div>
                 <div>
-                    <div style={{ fontSize: "0.78rem", fontWeight: 700, color: "#2D3748", marginBottom: "0.4rem", textTransform: "uppercase" }}>
-                        💡 Recommended Actions
+                    <div style={{ fontSize: "0.78rem", fontWeight: 700, color: "var(--text)", marginBottom: "0.4rem", textTransform: "uppercase" }}>
+                        Recommended Actions
                     </div>
                     {data.recommendations.map((r, i) => (
                         <div key={i} style={{
-                            background: "#F0FFF4", borderLeft: "3px solid #48BB78",
+                            background: "rgba(37,9,14,0.25)", borderLeft: "3px solid var(--accent)",
                             borderRadius: "6px", padding: "6px 10px", marginBottom: "6px",
-                            fontSize: "0.82rem", color: "#276749"
+                            fontSize: "0.82rem", color: "var(--text)"
                         }}>{r}</div>
                     ))}
                 </div>

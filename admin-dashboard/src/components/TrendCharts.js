@@ -15,8 +15,8 @@ import { Line } from "react-chartjs-2";
 ChartJS.register(CategoryScale, LinearScale, PointElement, LineElement, Filler, Tooltip, Legend);
 
 const PALETTE = [
-  "#E53E3E", "#DD6B20", "#3182CE", "#805AD5",
-  "#D69E2E", "#38A169", "#718096", "#E53E8C",
+  "#FFE5DE", "#FFB29D", "#FF806A", "#E25454",
+  "#A52E36", "#F4A184", "#D96B6B", "#8E2C38",
 ];
 
 const TrendCharts = () => {
@@ -65,10 +65,10 @@ const TrendCharts = () => {
     maintainAspectRatio: false,
     interaction: { mode: "index", intersect: false },
     scales: {
-      y: { beginAtZero: true, grid: { borderDash: [2, 4], color: "rgba(255,255,255,0.08)" }, ticks: { color: "rgba(255,255,255,0.55)" } },
-      x: { grid: { display: false }, ticks: { maxTicksLimit: 12, maxRotation: 0, color: "rgba(255,255,255,0.55)" } },
+      y: { beginAtZero: true, grid: { borderDash: [2, 4], color: "rgba(255,229,222,0.10)" }, ticks: { color: "#FFB29D" } },
+      x: { grid: { display: false }, ticks: { maxTicksLimit: 12, maxRotation: 0, color: "#FFB29D" } },
     },
-    plugins: { legend: { position: "bottom", labels: { boxWidth: 10, font: { size: 11 }, color: "rgba(255,255,255,0.7)" } } },
+    plugins: { legend: { position: "bottom", labels: { boxWidth: 10, font: { size: 11 }, color: "#FFB29D" } } },
   };
 
   const hint = data
@@ -79,23 +79,23 @@ const TrendCharts = () => {
   const btnStyle = (active) => ({
     padding: "5px 14px", borderRadius: "8px", border: "none", cursor: "pointer",
     fontSize: "0.8rem", fontWeight: 700,
-    background: active ? "#6366F1" : "rgba(255,255,255,0.08)",
-    color: active ? "#fff" : "#cbd5e1",
+    background: active ? "var(--accent)" : "var(--accent-soft)",
+    color: active ? "var(--text)" : "var(--text-dim)",
     transition: "all 0.2s",
   });
 
   return (
     <div className="card" style={{
-      background: "rgba(255,255,255,0.06)", borderRadius: "16px", padding: "1.5rem",
-      boxShadow: "0 8px 32px rgba(0,0,0,0.18)", gridColumn: "1 / -1",
+      background: "var(--surface)", borderRadius: "16px", padding: "1.5rem", minWidth: 0,
+      boxShadow: "var(--shadow)", gridColumn: "1 / -1",
       border: "1px solid rgba(255,255,255,0.1)"
     }}>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "0.75rem" }}>
         <div>
-          <h3 style={{ margin: 0, fontSize: "1rem", fontWeight: 600, color: "#f1f5f9" }}>
+          <h3 style={{ margin: 0, fontSize: "1rem", fontWeight: 600, color: "var(--text)" }}>
             📈 Real-Time Reporting Trends
           </h3>
-          <p style={{ margin: "3px 0 0", fontSize: "0.8rem", color: "#94a3b8" }}>
+          <p style={{ margin: "3px 0 0", fontSize: "0.8rem", color: "var(--text-dim)" }}>
             {loading ? "Computing series…" : hint}
           </p>
         </div>
@@ -114,9 +114,9 @@ const TrendCharts = () => {
 
       <div style={{ marginTop: "1rem", height: "260px", position: "relative" }}>
         {loading ? (
-          <div style={{ textAlign: "center", color: "#94a3b8", paddingTop: "5rem" }}>Aggregating time series…</div>
+          <div style={{ textAlign: "center", color: "var(--text-dim)", paddingTop: "5rem" }}>Aggregating time series…</div>
         ) : noData ? (
-          <div style={{ textAlign: "center", color: "#94a3b8", paddingTop: "5rem" }}>
+          <div style={{ textAlign: "center", color: "var(--text-dim)", paddingTop: "5rem" }}>
             Not enough dated reports to draw a trend line yet.
           </div>
         ) : (

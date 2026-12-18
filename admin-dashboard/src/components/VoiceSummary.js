@@ -100,11 +100,11 @@ const VoiceSummary = ({ issueId, description }) => {
 
     return (
         <div className="voice-summary-container">
-            <h3>🤖 AI Summary & Voice</h3>
+            <h3>AI Summary & Voice</h3>
 
             {error && (
                 <div className="error-message">
-                    ⚠️ {error}
+                    {error}
                 </div>
             )}
 

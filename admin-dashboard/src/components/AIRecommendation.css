@@ -21,7 +21,7 @@
     left: 0;
     right: 0;
     height: 4px;
-    background: linear-gradient(90deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+    background: linear-gradient(90deg, var(--accent-2) 0%, var(--accent) 50%, #FFB29D 100%);
     background-size: 200% 100%;
     animation: gradientShift 3s ease infinite;
 }
@@ -52,7 +52,7 @@
 
 .ai-recommendation-card.loading,
 .ai-recommendation-card.error {
-    background: rgba(255, 255, 255, 0.95);
+    background: var(--surface-strong);
     backdrop-filter: blur(10px);
     color: #333;
 }
@@ -68,7 +68,7 @@
     margin: 0;
     font-size: 1.5rem;
     font-weight: 700;
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    background: linear-gradient(135deg, var(--accent-2) 0%, var(--accent) 100%);
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
     background-clip: text;
@@ -105,7 +105,7 @@
     border-radius: 12px;
     font-size: 0.9rem;
     margin-bottom: 20px;
-    border-left: 4px solid #667eea;
+    border-left: 4px solid var(--accent-2);
     color: #333;
 }
 
@@ -130,7 +130,7 @@
 .confidence-value {
     font-size: 1.4rem;
     font-weight: 700;
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    background: linear-gradient(135deg, var(--accent-2) 0%, var(--accent) 100%);
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
 }
@@ -173,15 +173,15 @@
 }
 
 .confidence-fill.critical {
-    background: linear-gradient(90deg, #ef4444, #dc2626);
+    background: linear-gradient(90deg, #E25454, #A52E36);
 }
 
 .confidence-fill.moderate {
-    background: linear-gradient(90deg, #f59e0b, #d97706);
+    background: linear-gradient(90deg, #FFB29D, #FF806A);
 }
 
 .confidence-fill.low {
-    background: linear-gradient(90deg, #10b981, #059669);
+    background: linear-gradient(90deg, #FF806A, #E25454);
 }
 
 /* Recommendation Section */
@@ -228,17 +228,17 @@
 }
 
 .priority-badge.high {
-    background: linear-gradient(135deg, #ef4444, #dc2626);
+    background: linear-gradient(135deg, #E25454, #A52E36);
     color: white;
 }
 
 .priority-badge.medium {
-    background: linear-gradient(135deg, #f59e0b, #d97706);
+    background: linear-gradient(135deg, #FFB29D, #FF806A);
     color: white;
 }
 
 .priority-badge.low {
-    background: linear-gradient(135deg, #10b981, #059669);
+    background: linear-gradient(135deg, #FF806A, #E25454);
     color: white;
 }
 
@@ -267,7 +267,7 @@
 }
 
 .contractor-rank {
-    background: linear-gradient(135deg, #667eea, #764ba2);
+    background: linear-gradient(135deg, var(--accent-2), var(--accent));
     width: 32px;
     height: 32px;
     border-radius: 50%;
@@ -276,7 +276,7 @@
     justify-content: center;
     font-weight: 700;
     color: white;
-    box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+    box-shadow: 0 4px 12px rgba(255, 128, 106, 0.4);
 }
 
 .contractor-name {
@@ -312,35 +312,35 @@
     align-items: center;
     gap: 6px;
     padding: 6px 12px;
-    background: rgba(102, 126, 234, 0.1);
+    background: rgba(255, 128, 106, 0.1);
     border-radius: 8px;
     text-decoration: none;
-    color: #667eea;
+    color: var(--accent-2);
     font-size: 0.85rem;
     font-weight: 500;
     transition: all 0.2s ease;
-    border: 1px solid rgba(102, 126, 234, 0.2);
+    border: 1px solid rgba(255, 128, 106, 0.2);
 }
 
 .contact-link:hover {
-    background: rgba(102, 126, 234, 0.2);
+    background: rgba(255, 128, 106, 0.2);
     transform: translateY(-1px);
-    box-shadow: 0 2px 8px rgba(102, 126, 234, 0.3);
+    box-shadow: 0 2px 8px rgba(255, 128, 106, 0.3);
 }
 
 .available {
-    color: #10b981;
+    color: #FF806A;
     font-weight: 600;
 }
 
 .busy {
-    color: #f59e0b;
+    color: #FFB29D;
     font-weight: 600;
 }
 
 .contractor-suitability {
     font-size: 0.9rem;
-    color: #667eea;
+    color: var(--accent-2);
     font-weight: 600;
     margin-top: 8px;
 }
@@ -417,24 +417,24 @@
 }
 
 .btn-accept {
-    background: linear-gradient(135deg, #10b981, #059669);
-    color: white;
+    background: linear-gradient(135deg, #FFB29D, #FF806A);
+    color: var(--bg-deep);
 }
 
 .btn-modify {
-    background: linear-gradient(135deg, #f59e0b, #d97706);
-    color: white;
+    background: linear-gradient(135deg, #FFE5DE, #FFB29D);
+    color: var(--bg-deep);
 }
 
 .btn-reject {
-    background: linear-gradient(135deg, #ef4444, #dc2626);
-    color: white;
+    background: linear-gradient(135deg, #A52E36, #7A1E27);
+    color: var(--text);
 }
 
 .error-message {
-    color: #ef4444;
-    background: rgba(239, 68, 68, 0.1);
+    color: var(--accent-2);
+    background: var(--accent-soft);
     padding: 12px;
     border-radius: 8px;
-    border-left: 4px solid #ef4444;
+    border-left: 4px solid #E25454;
 }

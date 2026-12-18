@@ -27,13 +27,13 @@ const Login = ({ onLogin }) => {
     return (
         <div className="login-container">
             <div className="login-box">
-                <h2 style={{ textAlign: "center", marginBottom: "2rem" }}>🛡️ UrbanEye Admin</h2>
+                <h2 style={{ textAlign: "center", marginBottom: "2rem" }}>UrbanEye Admin</h2>
 
                 {error && (
                     <div style={{
-                        background: "rgba(244,63,94,0.15)",
-                        color: "#FDA4AF",
-                        border: "1px solid rgba(244,63,94,0.3)",
+                        background: "var(--accent-soft)",
+                        color: "var(--accent-2)",
+                        border: "1px solid var(--line)",
                         padding: "0.75rem",
                         borderRadius: "10px",
                         marginBottom: "1rem",
@@ -69,7 +69,7 @@ const Login = ({ onLogin }) => {
                     </button>
                 </form>
 
-                <p style={{ textAlign: "center", marginTop: "1rem", color: "rgba(255,255,255,0.45)", fontSize: "0.9rem" }}>
+                <p style={{ textAlign: "center", marginTop: "1rem", color: "var(--text-dim)", fontSize: "0.9rem" }}>
                     Authorized personnel only
                 </p>
             </div>

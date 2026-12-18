@@ -1,8 +1,7 @@
-import { BrowserRouter as Router, Routes, Route, Navigate } from "react-router-dom";
+import { BrowserRouter as Router, Routes, Route, Navigate, NavLink } from "react-router-dom";
 import { useState, useEffect } from "react";
 import "./App.css";
 
-// Components
 import Login from "./components/Login";
 import Dashboard from "./components/Dashboard";
 import IssueList from "./components/IssueList";
@@ -14,16 +13,8 @@ function App() {
   const [isAuthenticated, setIsAuthenticated] = useState(
     !!localStorage.getItem("adminToken")
   );
-  const [darkMode, setDarkMode] = useState(
-    localStorage.getItem("darkMode") === "true"
-  );
 
   useEffect(() => {
-    localStorage.setItem("darkMode", darkMode);
-  }, [darkMode]);
-
-  useEffect(() => {
-    // Check auth on mount
     setIsAuthenticated(!!localStorage.getItem("adminToken"));
   }, []);
 
@@ -37,7 +28,6 @@ function App() {
     setIsAuthenticated(false);
   };
 
-  // Protected Route Wrapper
   const ProtectedRoute = ({ children }) => {
     if (!isAuthenticated) {
       return <Navigate to="/login" replace />;
@@ -51,9 +41,11 @@ function App() {
         <Route
           path="/login"
           element={
-            isAuthenticated ?
-              <Navigate to="/dashboard" replace /> :
+            isAuthenticated ? (
+              <Navigate to="/dashboard" replace />
+            ) : (
               <Login onLogin={handleLogin} />
+            )
           }
         />
 
@@ -61,16 +53,19 @@ function App() {
           path="/*"
           element={
             <ProtectedRoute>
-                <div className={`admin-container ${darkMode ? 'dark-mode' : ''}`}>
+              <div className="admin-container">
                 <nav className="sidebar">
-                  <h2>🛡️ UrbanEye Admin</h2>
-                  <a href="/dashboard" className="nav-link">📊 Dashboard</a>
-                  <a href="/review" className="nav-link">🧠 AI Review Queue</a>
-                  <a href="/issues" className="nav-link">📋 Issue Management</a>
-                  <a href="/map" className="nav-link">🌍 Map View</a>
-                  <div className="mode-toggle" onClick={() => setDarkMode(!darkMode)}>
-                    {darkMode ? "☀️ Light Mode" : "🌙 Dark Mode"}
+                  <div className="brand">
+                    <span className="brand-mark">U</span>
+                    <span className="brand-name">
+                      UrbanEye
+                      <span className="brand-sub">City Operations</span>
+                    </span>
                   </div>
+                  <NavLink to="/dashboard" className="nav-link">Dashboard</NavLink>
+                  <NavLink to="/review" className="nav-link">AI Review Queue</NavLink>
+                  <NavLink to="/issues" className="nav-link">Issue Management</NavLink>
+                  <NavLink to="/map" className="nav-link">Map View</NavLink>
                   <button onClick={handleLogout} className="logout-btn">Logout</button>
                 </nav>
                 <div className="main-content">
