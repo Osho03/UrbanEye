@@ -307,6 +307,22 @@ String _prettyIssueName(dynamic value) {
 }
 
 void _showAIInsightDialog(Map<String, dynamic> result) {
+    final rawConfidence = result['confidence'];
+    final confidence = rawConfidence is num ? rawConfidence.toDouble() : null;
+    final verified = confidence != null && confidence >= 0.60;
+    final rawType = result['issue_type'];
+    final hasType = rawType is String &&
+        rawType.trim().isNotEmpty &&
+        rawType.toLowerCase() != 'unknown';
+    final detected = verified && hasType
+        ? _prettyIssueName(rawType)
+        : 'Awaiting verification';
+    final rawStatus = result['status'];
+    final status = rawStatus is String && rawStatus.isNotEmpty
+        ? _prettyIssueName(rawStatus)
+        : 'Pending';
+    final isDuplicate = status.toLowerCase() == 'duplicate';
+
     showDialog(
       context: context,
       barrierDismissible: false,
@@ -327,62 +343,133 @@ void _showAIInsightDialog(Map<String, dynamic> result) {
             children: [
               Row(
                 children: [
-                  const Icon(LucideIcons.bot,
-                      color: Colors.cyanAccent, size: 24),
-                  const SizedBox(width: 8),
-                  Text('SYSTEM ANALYSIS',
-                      style: GoogleFonts.plusJakartaSans(
-                        color: Colors.cyanAccent,
-                        fontSize: 16,
-                        fontWeight: FontWeight.w700,
-                        letterSpacing: 1.5,
-                      )),
+                  Container(
+                    padding: const EdgeInsets.all(10),
+                    decoration: BoxDecoration(
+                      color: Colors.cyanAccent.withValues(alpha: 0.12),
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: const Icon(LucideIcons.bot,
+                        color: Colors.cyanAccent, size: 22),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text('SYSTEM ANALYSIS',
+                            style: GoogleFonts.plusJakartaSans(
+                              color: Colors.cyanAccent,
+                              fontSize: 15,
+                              fontWeight: FontWeight.w700,
+                              letterSpacing: 1.4)),
+                        const SizedBox(height: 2),
+                        Text('AI review of your photo',
+                            style: GoogleFonts.plusJakartaSans(
+                                color: Colors.white54, fontSize: 12)),
+                      ],
+                    ),
+                  ),
                 ],
               ),
               const SizedBox(height: 20),
-              _InsightRow(
-                  label: 'DETECTED',
-                  value: _prettyIssueName(result['issue_type']),
-                  highlight: true),
-              _InsightRow(
-                  label: 'CONFIDENCE',
-                  value: result['confidence'] is num
-                      ? '${((result['confidence'] as num) * 100).toStringAsFixed(1)}%'
-                      : '${result['confidence'] ?? 98.5}%'),
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(16),
+                decoration: BoxDecoration(
+                  color: Colors.white.withValues(alpha: 0.06),
+                  borderRadius: BorderRadius.circular(16),
+                  border:
+                      Border.all(color: Colors.white.withValues(alpha: 0.10)),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('DETECTED',
+                        style: GoogleFonts.plusJakartaSans(
+                          color: Colors.white54,
+                          fontSize: 11,
+                          fontWeight: FontWeight.w700,
+                          letterSpacing: 1.2)),
+                    const SizedBox(height: 6),
+                    Text(detected,
+                        style: GoogleFonts.plusJakartaSans(
+                          color:
+                              verified ? Colors.cyanAccent : Colors.amberAccent,
+                          fontSize: 24,
+                          fontWeight: FontWeight.w700)),
+                    const SizedBox(height: 12),
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(4),
+                      child: LinearProgressIndicator(
+                        value: verified
+                            ? confidence.clamp(0.0, 1.0).toDouble()
+                            : 0.0,
+                        minHeight: 6,
+                        backgroundColor: Colors.white12,
+                        color:
+                            verified ? Colors.cyanAccent : Colors.amberAccent,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      verified
+                          ? '${(confidence * 100).toStringAsFixed(1)}% match · verified by trained classifier'
+                          : 'No confident match yet · a reviewer will confirm',
+                      style: GoogleFonts.plusJakartaSans(
+                          color: Colors.white54, fontSize: 11)),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 12),
               _InsightRow(
                   label: 'DEPARTMENT',
-                  value: result['assigned_department'] ?? 'Auto-routing...'),
+                  value: result['assigned_department'] ?? 'Assigning…'),
               _InsightRow(
-                  label: 'PRIORITY', value: result['priority'] ?? 'High'),
-              const _InsightRow(label: 'ETA', value: '24-48 HRS'),
+                  label: 'PRIORITY', value: result['priority'] ?? 'Not set'),
+              _InsightRow(label: 'STATUS', value: status),
               if (result['issue_id'] != null)
                 _InsightRow(label: 'CASE ID', value: '${result['issue_id']}'),
-              const SizedBox(height: 16),
-              Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                decoration: BoxDecoration(
-                  border: Border.all(
-                      color: Colors.greenAccent.withValues(alpha: 0.5)),
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Container(
-                        width: 8,
-                        height: 8,
-                        decoration: const BoxDecoration(
-                            color: Colors.greenAccent, shape: BoxShape.circle)),
-                    const SizedBox(width: 8),
-                    Text('ACTION AUTHORIZED',
+              const SizedBox(height: 12),
+              Center(
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                      horizontal: 16, vertical: 10),
+                  decoration: BoxDecoration(
+                    color: (verified ? Colors.greenAccent : Colors.amberAccent)
+                        .withValues(alpha: 0.10),
+                    border: Border.all(
+                        color: (verified
+                                ? Colors.greenAccent
+                                : Colors.amberAccent)
+                            .withValues(alpha: 0.45)),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(
+                        verified ? LucideIcons.shieldCheck : LucideIcons.clock3,
+                        size: 16,
+                        color:
+                            verified ? Colors.greenAccent : Colors.amberAccent,
+                      ),
+                      const SizedBox(width: 8),
+                      Text(
+                        verified
+                            ? 'REPORT FILED'
+                            : isDuplicate
+                                ? 'LINKED TO EXISTING REPORT'
+                                : 'UNDER REVIEW',
                         style: GoogleFonts.plusJakartaSans(
-                          color: Colors.greenAccent,
+                          color:
+                              verified ? Colors.greenAccent : Colors.amberAccent,
                           fontSize: 12,
-                          fontWeight: FontWeight.w600,
+                          fontWeight: FontWeight.w700,
                           letterSpacing: 1,
                         )),
-                  ],
+                    ],
+                  ),
                 ),
               ),
               const SizedBox(height: 20),
@@ -1018,11 +1105,9 @@ void _showAIInsightDialog(Map<String, dynamic> result) {
 class _InsightRow extends StatelessWidget {
   final String label;
   final String value;
-  final bool highlight;
   const _InsightRow({
     required this.label,
     required this.value,
-    this.highlight = false,
   });
 
   @override
@@ -1041,11 +1126,8 @@ class _InsightRow extends StatelessWidget {
         ),
         Expanded(
           child: Text(value,
-              style: TextStyle(
-                color: highlight ? Colors.cyanAccent : Colors.white,
-                fontSize: highlight ? 16 : 14,
-                fontWeight: highlight ? FontWeight.bold : FontWeight.normal,
-              )),
+              style: const TextStyle(
+                color: Colors.white, fontSize: 14)),
         ),
       ]),
     );

@@ -23,6 +23,8 @@ class Issue {
   final String? updatedAt;
   final int? supportCount;
   final List<StatusHistoryEntry>? statusHistory;
+  final double? detectionConfidence;
+  final Map<String, dynamic>? mlReview;
 
   Issue({
     this.issueId,
@@ -46,6 +48,8 @@ class Issue {
     this.updatedAt,
     this.supportCount,
     this.statusHistory,
+    this.detectionConfidence,
+    this.mlReview,
   });
 
   factory Issue.fromJson(Map<String, dynamic> json) {
@@ -70,6 +74,10 @@ class Issue {
       createdAt: json['created_at']?.toString(),
       updatedAt: json['updated_at']?.toString(),
       supportCount: json['support_count'] as int?,
+      detectionConfidence: (json['detection_confidence'] as num?)?.toDouble(),
+      mlReview: json['ml_review'] is Map
+          ? Map<String, dynamic>.from(json['ml_review'] as Map)
+          : null,
       statusHistory: (json['status_history'] as List<dynamic>?)
           ?.map((e) => StatusHistoryEntry.fromJson(e as Map<String, dynamic>))
           .toList(),

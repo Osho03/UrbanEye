@@ -139,6 +139,22 @@ class _IssueDetailScreenState extends State<IssueDetailScreen> {
                             label: 'Issue Type',
                             value: issue.displayIssueType,
                           ),
+                          if (issue.mlReview != null)
+                            const _InfoTile(
+                              icon: LucideIcons.shieldCheck,
+                              label: 'AI check',
+                              value: 'Corrected by reviewer',
+                            )
+                          else if (issue.detectionConfidence != null)
+                            _InfoTile(
+                              icon: issue.detectionConfidence! >= 0.60
+                                  ? LucideIcons.shieldCheck
+                                  : LucideIcons.clock3,
+                              label: 'AI check',
+                              value: issue.detectionConfidence! >= 0.60
+                                  ? 'Verified (${(issue.detectionConfidence! * 100).toStringAsFixed(1)}%)'
+                                  : 'Awaiting verification',
+                            ),
                           _InfoTile(
                             icon: LucideIcons.building2,
                             label: 'Department',
@@ -307,7 +323,7 @@ class _IssueDetailScreenState extends State<IssueDetailScreen> {
                 ),
                 const SizedBox(width: 8),
                 Text(
-                  hasError ? 'AI Summary Error' : '🤖 AI Inspection Summary',
+                  hasError ? 'AI Summary Error' : 'AI Inspection Summary',
                   style: GoogleFonts.plusJakartaSans(
                     fontWeight: FontWeight.w600,
                     fontSize: 15,
