@@ -151,7 +151,7 @@
 
 .speaking-indicator p {
     margin: 0;
-    color: var(--accent-2);
+    color: var(--accent-ink);
     font-weight: 600;
 }
 
@@ -198,7 +198,7 @@
 }
 
 .detail-value.highlight {
-    color: var(--accent-2);
+    color: var(--accent-ink);
     font-size: 1.1rem;
     text-transform: capitalize;
 }
@@ -210,7 +210,7 @@
 }
 
 .severity-medium {
-    color: #FFB29D;
+    color: var(--accent-ink);
     font-weight: 700;
 }
 

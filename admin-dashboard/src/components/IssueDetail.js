@@ -140,7 +140,7 @@ const IssueDetail = () => {
                     {aiSummary && (
                         <div className="card" style={{ borderLeft: "5px solid var(--accent)", background: "var(--accent-soft)" }}>
                             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                                <h3 style={{ margin: 0, color: "var(--accent-2)" }}>AI Inspector Agent</h3>
+                                <h3 style={{ margin: 0, color: "var(--accent-ink)" }}>AI Inspector Agent</h3>
                                 <button onClick={speakSummary} className="btn" style={{ background: "var(--accent)", color: "white", padding: "5px 10px", fontSize: "0.8rem" }}>
                                     🎤 Explain This
                                 </button>
@@ -175,11 +175,11 @@ const IssueDetail = () => {
                     )}
 
                     <div className="card" style={{ borderLeft: "5px solid var(--accent)", background: "var(--accent-soft)" }}>
-                        <h3 style={{ margin: 0, color: "var(--accent-2)" }}>Impact Intelligence</h3>
+                        <h3 style={{ margin: 0, color: "var(--accent-ink)" }}>Impact Intelligence</h3>
                         <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "10px", marginTop: "1rem" }}>
                             <div style={{ padding: "10px", background: "rgba(255,255,255,0.05)", borderRadius: "10px", textAlign: "center", border: "1px solid rgba(255,255,255,0.1)" }}>
                                 <small style={{ color: "var(--text-dim)", display: "block" }}>Repair Cost</small>
-                                <strong style={{ fontSize: "1.1rem", color: "var(--accent-2)" }}>₹{issue.estimated_repair_cost || 0}</strong>
+                                <strong style={{ fontSize: "1.1rem", color: "var(--accent-ink)" }}>₹{issue.estimated_repair_cost || 0}</strong>
                             </div>
                             <div style={{ padding: "10px", background: "rgba(255,255,255,0.05)", borderRadius: "10px", textAlign: "center", border: "1px solid rgba(255,255,255,0.1)" }}>
                                 <small style={{ color: "var(--text-dim)", display: "block" }}>Affected Pop.</small>
@@ -187,7 +187,7 @@ const IssueDetail = () => {
                             </div>
                             <div style={{ padding: "10px", background: "rgba(255,255,255,0.05)", borderRadius: "10px", textAlign: "center", border: "1px solid rgba(255,255,255,0.1)", gridColumn: "span 2" }}>
                                 <small style={{ color: "var(--text-dim)", display: "block" }}>Impact Radius</small>
-                                <strong style={{ fontSize: "1.1rem", color: "var(--accent-2)" }}>{issue.impact_radius || 0} Meters</strong>
+                                <strong style={{ fontSize: "1.1rem", color: "var(--accent-ink)" }}>{issue.impact_radius || 0} Meters</strong>
                             </div>
                         </div>
                     </div>
@@ -212,7 +212,7 @@ const IssueDetail = () => {
                                             <div style={{
                                                 fontSize: "0.8rem",
                                                 fontWeight: "600",
-                                                color: "var(--accent-2)",
+                                                color: "var(--accent-ink)",
                                                 marginBottom: "0.4rem",
                                                 textTransform: "uppercase",
                                                 letterSpacing: "0.04em"
@@ -333,7 +333,7 @@ const IssueDetail = () => {
                                 border: "1px solid rgba(74,222,128,0.35)",
                                 borderRadius: "10px"
                             }}>
-                                <strong style={{ color: "var(--accent-2)", display: "flex", alignItems: "center", gap: "5px" }}>
+                                <strong style={{ color: "var(--accent-ink)", display: "flex", alignItems: "center", gap: "5px" }}>
                                     🎤 Voice Note (Valid Evidence)
                                 </strong>
                                 <p style={{ margin: "0.5rem 0 0", fontStyle: "italic", color: "var(--text)" }}>"{issue.voice_transcript}"</p>
@@ -441,11 +441,11 @@ const IssueDetail = () => {
                         {/* Metrics */}
                         <div style={{ flex: 1, display: "flex", flexDirection: "column", justifyContent: "center", minWidth: "240px" }}>
                             <div className="metric-box" style={{ marginBottom: "10px", padding: "10px", background: "var(--accent-soft)", border: "1px solid var(--line)", borderRadius: "10px" }}>
-                                <strong style={{ color: "var(--accent-2)" }}>Est. Volume:</strong>
+                                <strong style={{ color: "var(--accent-ink)" }}>Est. Volume:</strong>
                                 <div style={{ fontSize: "1.2rem", fontWeight: "bold", color: "var(--text)" }}>{issue.volumetric_data.volume_liters} Liters</div>
                             </div>
                             <div className="metric-box" style={{ marginBottom: "10px", padding: "10px", background: "var(--accent-soft)", border: "1px solid var(--line)", borderRadius: "10px" }}>
-                                <strong style={{ color: "var(--accent-2)" }}>Material Needed (Asphalt):</strong>
+                                <strong style={{ color: "var(--accent-ink)" }}>Material Needed (Asphalt):</strong>
                                 <div style={{ fontSize: "1.2rem", fontWeight: "bold", color: "var(--text)" }}>{issue.volumetric_data.material_kg} Kg</div>
                             </div>
                             <div className="metric-box" style={{ padding: "10px", background: "rgba(251,146,60,0.08)", border: "1px solid rgba(251,146,60,0.2)", borderRadius: "10px" }}>

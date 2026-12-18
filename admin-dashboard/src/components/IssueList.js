@@ -73,7 +73,7 @@ const IssueList = () => {
                     </p>
                 </div>
                 <div style={{ display: 'flex', gap: '10px' }}>
-                    <div style={{ background: 'var(--accent-soft)', padding: '5px 15px', borderRadius: '20px', fontSize: '0.8rem', color: 'var(--accent-2)', fontWeight: 'bold', border: '1px solid var(--line)', display: 'flex', alignItems: 'center', gap: '5px' }}>
+                    <div style={{ background: 'var(--accent-soft)', padding: '5px 15px', borderRadius: '20px', fontSize: '0.8rem', color: 'var(--accent-ink)', fontWeight: 'bold', border: '1px solid var(--line)', display: 'flex', alignItems: 'center', gap: '5px' }}>
                         <span style={{ width: '8px', height: '8px', background: 'var(--accent-2)', borderRadius: '50%', display: 'inline-block' }}></span>
                         Live Signal
                     </div>

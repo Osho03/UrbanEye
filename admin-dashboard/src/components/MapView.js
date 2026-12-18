@@ -120,11 +120,11 @@ const MapView = () => {
                 <div>
                     <h1 style={{ margin: 0, fontSize: '1.4rem', color: 'var(--text)' }}>Geospatial Intelligence</h1>
                     <p style={{ margin: "4px 0 0", color: "var(--text-dim)", fontSize: '0.9rem' }}>
-                        Live Monitoring: {issues.length} Issues | <span style={{ color: 'var(--accent-2)' }}>Real-time Feed Active</span>
+                        Live Monitoring: {issues.length} Issues | <span style={{ color: 'var(--accent-ink)' }}>Real-time Feed Active</span>
                     </p>
                 </div>
                 <div style={{ display: 'flex', gap: '10px' }}>
-                    <div style={{ background: 'var(--accent-soft)', padding: '5px 15px', borderRadius: '20px', fontSize: '0.8rem', color: 'var(--accent-2)', fontWeight: 'bold', border: '1px solid var(--line)' }}>
+                    <div style={{ background: 'var(--accent-soft)', padding: '5px 15px', borderRadius: '20px', fontSize: '0.8rem', color: 'var(--accent-ink)', fontWeight: 'bold', border: '1px solid var(--line)' }}>
                         🛰️ Real-time Tracking
                     </div>
                 </div>

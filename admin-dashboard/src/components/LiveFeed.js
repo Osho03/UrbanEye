@@ -3,10 +3,10 @@ import { streamUrl, mediaUrl } from "../services/api";
 
 const TYPE_COLORS = {
   pothole: "#FF806A",
-  garbage: "#FFB29D",
+  garbage: "#A52E36",
   water_leak: "#E25454",
   drainage: "#A52E36",
-  streetlight: "#FFE5DE",
+  streetlight: "#8E2C38",
   sidewalk_damage: "#D96B6B",
   unknown: "#C58B7F",
 };
@@ -15,7 +15,7 @@ const SEVERITY_COLORS = {
   Critical: "#A52E36",
   High: "#E25454",
   Medium: "#FF806A",
-  Low: "#FFB29D",
+  Low: "#7A3A40",
 };
 
 const typeLabel = (raw) => {
@@ -113,12 +113,12 @@ const LiveFeed = () => {
         </div>
         <div style={{ display: "flex", gap: "10px", alignItems: "center" }}>
           <span style={{
-            background: "var(--accent-soft)", color: "var(--accent-2)", border: "1px solid var(--line)",
+            background: "var(--accent-soft)", color: "var(--accent-ink)", border: "1px solid var(--line)",
             padding: "5px 14px", borderRadius: "20px", fontSize: "0.8rem", fontWeight: "bold"
           }}>
             {connected ? "🟢 LIVE" : "🔄 RECONNECTING"}
           </span>
-          <span style={{ background: "var(--accent-soft)", color: "var(--accent-2)", border: "1px solid var(--line)",
+          <span style={{ background: "var(--accent-soft)", color: "var(--accent-ink)", border: "1px solid var(--line)",
             padding: "5px 14px", borderRadius: "20px", fontSize: "0.85rem", fontWeight: "bold" }}>
             +{arrivals} this session
           </span>

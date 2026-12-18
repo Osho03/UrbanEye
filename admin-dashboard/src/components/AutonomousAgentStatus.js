@@ -53,7 +53,7 @@ const AutonomousAgentStatus = () => {
             }}>
                 <div>
                     <h3 style={{
-                        fontSize: "0.8rem", textTransform: "uppercase", color: "var(--accent-2)",
+                        fontSize: "0.8rem", textTransform: "uppercase", color: "var(--accent-ink)",
                         margin: 0, fontWeight: 700, letterSpacing: "0.08em"
                     }}>Agentic AI: Autonomous Worker</h3>
                     <p style={{ margin: "6px 0 0", fontSize: "0.88rem", color: "var(--text-dim)" }}>

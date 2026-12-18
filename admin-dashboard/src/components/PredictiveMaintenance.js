@@ -33,7 +33,7 @@ const PredictiveMaintenance = () => {
     if (hotspots.length === 0) {
         return (
             <div className="card" style={{ borderLeft: "4px solid var(--accent)" }}>
-                <h3 style={{ marginTop: 0, fontSize: "0.85rem", color: "var(--accent-2)", textTransform: "uppercase", letterSpacing: "0.08em" }}>
+                <h3 style={{ marginTop: 0, fontSize: "0.85rem", color: "var(--accent-ink)", textTransform: "uppercase", letterSpacing: "0.08em" }}>
                     Predictive AI
                 </h3>
                 <p style={{ color: "var(--text-dim)", margin: 0 }}>No critical hotspots detected. City maintenance is stable.</p>
@@ -44,7 +44,7 @@ const PredictiveMaintenance = () => {
     return (
         <div className="card" style={{ borderLeft: "4px solid var(--accent)", background: "var(--accent-soft)" }}>
             <h3 style={{
-                marginTop: 0, color: "var(--accent-2)", display: "flex",
+                marginTop: 0, color: "var(--accent-ink)", display: "flex",
                 alignItems: "center", gap: "10px", flexWrap: "wrap",
                 fontSize: "0.85rem", textTransform: "uppercase", letterSpacing: "0.08em"
             }}>
@@ -55,10 +55,10 @@ const PredictiveMaintenance = () => {
             <div style={{ display: "flex", flexDirection: "column", gap: "1rem" }}>
                 {hotspots.map((hotspot, index) => (
                     <div key={index} style={{
-                        background: "rgba(37,9,14,0.25)", padding: "1rem",
+                        background: "var(--surface-strong)", padding: "1rem",
                         borderRadius: "10px", border: "1px solid var(--line)"
                     }}>
-                        <h4 style={{ margin: "0 0 0.5rem 0", color: "var(--accent-2)" }}>
+                        <h4 style={{ margin: "0 0 0.5rem 0", color: "var(--accent-ink)" }}>
                             {hotspot.recommendation}
                         </h4>
                         <div style={{ fontSize: "0.9rem", color: "var(--text-dim)" }}>

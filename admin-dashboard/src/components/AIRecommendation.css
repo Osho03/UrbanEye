@@ -21,7 +21,7 @@
     left: 0;
     right: 0;
     height: 4px;
-    background: linear-gradient(90deg, var(--accent-2) 0%, var(--accent) 50%, #FFB29D 100%);
+    background: linear-gradient(90deg, var(--accent-2) 0%, var(--accent) 50%, var(--accent-ink) 100%);
     background-size: 200% 100%;
     animation: gradientShift 3s ease infinite;
 }
@@ -177,7 +177,7 @@
 }
 
 .confidence-fill.moderate {
-    background: linear-gradient(90deg, #FFB29D, #FF806A);
+    background: linear-gradient(90deg, var(--accent-ink), #FF806A);
 }
 
 .confidence-fill.low {
@@ -233,8 +233,8 @@
 }
 
 .priority-badge.medium {
-    background: linear-gradient(135deg, #FFB29D, #FF806A);
-    color: white;
+    background: linear-gradient(135deg, #A52E36, #7A1E27);
+    color: #fff8f5;
 }
 
 .priority-badge.low {
@@ -315,7 +315,7 @@
     background: rgba(255, 128, 106, 0.1);
     border-radius: 8px;
     text-decoration: none;
-    color: var(--accent-2);
+    color: var(--accent-ink);
     font-size: 0.85rem;
     font-weight: 500;
     transition: all 0.2s ease;
@@ -334,13 +334,13 @@
 }
 
 .busy {
-    color: #FFB29D;
+    color: var(--accent-ink);
     font-weight: 600;
 }
 
 .contractor-suitability {
     font-size: 0.9rem;
-    color: var(--accent-2);
+    color: var(--accent-ink);
     font-weight: 600;
     margin-top: 8px;
 }
@@ -418,21 +418,21 @@
 
 .btn-accept {
     background: linear-gradient(135deg, #FFB29D, #FF806A);
-    color: var(--bg-deep);
+    color: var(--ink);
 }
 
 .btn-modify {
     background: linear-gradient(135deg, #FFE5DE, #FFB29D);
-    color: var(--bg-deep);
+    color: var(--ink);
 }
 
 .btn-reject {
     background: linear-gradient(135deg, #A52E36, #7A1E27);
-    color: var(--text);
+    color: #fff8f5;
 }
 
 .error-message {
-    color: var(--accent-2);
+    color: var(--accent-ink);
     background: var(--accent-soft);
     padding: 12px;
     border-radius: 8px;

@@ -82,12 +82,12 @@
     border-radius: 6px;
     text-align: center;
     font-style: italic;
-    border: 2px dashed rgba(255, 255, 255, 0.3);
+    border: 2px dashed rgba(165, 46, 54, 0.25);
 }
 
 .audio-info {
-    background: rgba(76, 175, 80, 0.2);
-    color: var(--accent-2);
+    background: var(--accent-soft);
+    color: var(--accent-ink);
     padding: 12px;
     border-radius: 6px;
     margin-top: 8px;
@@ -96,8 +96,8 @@
 }
 
 .error-message {
-    background: rgba(244, 67, 54, 0.2);
-    color: var(--accent-2);
+    background: var(--accent-soft);
+    color: var(--accent-ink);
     padding: 12px;
     border-radius: 6px;
     margin-bottom: 16px;

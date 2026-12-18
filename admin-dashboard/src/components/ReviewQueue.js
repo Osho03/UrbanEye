@@ -112,7 +112,7 @@ const ReviewQueue = () => {
             }}>
                 <div>
                     <h3 style={{
-                        fontSize: "0.8rem", textTransform: "uppercase", color: "var(--accent-2)",
+                        fontSize: "0.8rem", textTransform: "uppercase", color: "var(--accent-ink)",
                         margin: 0, fontWeight: 700, letterSpacing: "0.08em"
                     }}>Active-Learning Queue · teach the model by reviewing</h3>
                     <p style={{ margin: "6px 0 0", fontSize: "0.88rem", color: "var(--text-dim)" }}>
@@ -165,7 +165,7 @@ const ReviewQueue = () => {
                         const thin = n < fullest * 0.75;
                         return (
                             <div key={cls} style={{
-                                background: thin ? "var(--accent-soft)" : "rgba(37,9,14,0.25)",
+                                background: thin ? "var(--accent-soft)" : "var(--surface-strong)",
                                 border: `1px solid ${thin ? "var(--accent)" : "var(--line)"}`,
                                 borderRadius: "10px", padding: "8px 10px"
                             }}>
@@ -196,7 +196,7 @@ const ReviewQueue = () => {
                     {items.map((it) => (
                         <div key={it.issue_id} style={{
                             display: "flex", gap: "1rem", padding: "12px",
-                            borderRadius: "12px", background: "rgba(37,9,14,0.25)",
+                            borderRadius: "12px", background: "var(--surface-strong)",
                             border: "1px solid var(--line)"
                         }}>
                             <img
@@ -212,7 +212,7 @@ const ReviewQueue = () => {
                                 <div style={{ display: "flex", justifyContent: "space-between", flexWrap: "wrap", gap: "6px" }}>
                                     <p style={{ margin: 0, fontSize: "0.9rem", fontWeight: 700, color: "var(--text)" }}>
                                         AI says: {it.issue_type === "unknown"
-                                            ? <span style={{ color: "var(--accent-2)" }}>unknown (refused to guess)</span>
+                                            ? <span style={{ color: "var(--accent-ink)" }}>unknown (refused to guess)</span>
                                             : it.issue_type}
                                         {typeof it.confidence === "number" && it.issue_type !== "unknown" &&
                                             <span style={{ fontWeight: 400, color: "var(--text-dim)" }}> · {pct(it.confidence)} confident</span>}

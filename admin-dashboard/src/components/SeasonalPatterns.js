@@ -104,7 +104,7 @@ const SeasonalPatterns = () => {
                     {data.spikes.slice(0, 4).map((s, i) => (
                         <div key={i} style={{ display: "flex", gap: "8px", alignItems: "center", marginBottom: "6px", fontSize: "0.85rem" }}>
                             <span style={{
-                                background: "var(--accent-soft)", color: "var(--accent-2)", fontWeight: 700,
+                                background: "var(--accent-soft)", color: "var(--accent-ink)", fontWeight: 700,
                                 borderRadius: "6px", padding: "2px 7px", fontSize: "0.75rem"
                             }}>+{s.uplift_pct}%</span>
                             <span style={{ color: "var(--text-dim)" }}>{s.issue_type.replace(/_/g, " ")} in <b>{s.month}</b> ({s.count} reports)</span>
@@ -117,7 +117,7 @@ const SeasonalPatterns = () => {
                     </div>
                     {data.recommendations.map((r, i) => (
                         <div key={i} style={{
-                            background: "rgba(37,9,14,0.25)", borderLeft: "3px solid var(--accent)",
+                            background: "var(--surface-strong)", borderLeft: "3px solid var(--accent)",
                             borderRadius: "6px", padding: "6px 10px", marginBottom: "6px",
                             fontSize: "0.82rem", color: "var(--text)"
                         }}>{r}</div>

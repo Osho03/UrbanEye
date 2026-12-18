@@ -40,7 +40,7 @@ const AnomalyAlerts = () => {
           display: "flex", alignItems: "center", gap: "10px",
           background: "var(--accent-soft)", border: "1px solid var(--line)",
           borderRadius: "12px", padding: "0.7rem 1.2rem",
-          color: "var(--accent-2)", fontSize: "0.88rem"
+          color: "var(--accent-ink)", fontSize: "0.88rem"
         }}>
           <span style={{
             width: "9px", height: "9px", borderRadius: "50%", background: "var(--accent-2)",
@@ -50,7 +50,7 @@ const AnomalyAlerts = () => {
         </div>
       ) : (
         <div style={{ display: "flex", flexDirection: "column", gap: "0.6rem" }}>
-          <div style={{ fontSize: "0.85rem", fontWeight: 700,           color: "var(--accent-2)", display: "flex", alignItems: "center", gap: "8px" }}>
+          <div style={{ fontSize: "0.85rem", fontWeight: 700,           color: "var(--accent-ink)", display: "flex", alignItems: "center", gap: "8px" }}>
             <span style={{
               width: "10px", height: "10px", borderRadius: "50%", background: "var(--accent)",
               boxShadow: "0 0 0 4px rgba(226,84,84,0.24)", animation: "ane-heartbeat 1.4s infinite"
@@ -62,7 +62,7 @@ const AnomalyAlerts = () => {
             return (
               <div key={a.issue_type} style={{
                 display: "flex", alignItems: "center", gap: "12px", flexWrap: "wrap",
-                background: "rgba(37,9,14,0.25)",
+                background: "var(--surface-strong)",
                 border: `1px solid ${style.border}`,
                 borderRadius: "12px", padding: "0.7rem 1.2rem"
               }}>

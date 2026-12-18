@@ -15,8 +15,8 @@ import { Line } from "react-chartjs-2";
 ChartJS.register(CategoryScale, LinearScale, PointElement, LineElement, Filler, Tooltip, Legend);
 
 const PALETTE = [
-  "#FFE5DE", "#FFB29D", "#FF806A", "#E25454",
-  "#A52E36", "#F4A184", "#D96B6B", "#8E2C38",
+  "#A52E36", "#7A3A40", "#FF806A", "#E25454",
+  "#8E2C38", "#C0504D", "#D96B6B", "#5A2029",
 ];
 
 const TrendCharts = () => {
@@ -65,10 +65,10 @@ const TrendCharts = () => {
     maintainAspectRatio: false,
     interaction: { mode: "index", intersect: false },
     scales: {
-      y: { beginAtZero: true, grid: { borderDash: [2, 4], color: "rgba(255,229,222,0.10)" }, ticks: { color: "#FFB29D" } },
-      x: { grid: { display: false }, ticks: { maxTicksLimit: 12, maxRotation: 0, color: "#FFB29D" } },
+      y: { beginAtZero: true, grid: { borderDash: [2, 4], color: "rgba(53,16,22,0.08)" }, ticks: { color: "#7A3A40" } },
+      x: { grid: { display: false }, ticks: { maxTicksLimit: 12, maxRotation: 0, color: "#7A3A40" } },
     },
-    plugins: { legend: { position: "bottom", labels: { boxWidth: 10, font: { size: 11 }, color: "#FFB29D" } } },
+    plugins: { legend: { position: "bottom", labels: { boxWidth: 10, font: { size: 11 }, color: "#7A3A40" } } },
   };
 
   const hint = data

@@ -218,7 +218,7 @@ function AIRecommendation({ issueId }) {
                                                 </a>
                                             )}
                                             {contractor.google_maps_route && (
-                                                <a href={contractor.google_maps_route} target="_blank" rel="noopener noreferrer" className="contact-link" title="Get directions" style={{ background: 'var(--accent-soft)', borderColor: 'var(--line)', color: 'var(--accent-2)' }}>
+                                                <a href={contractor.google_maps_route} target="_blank" rel="noopener noreferrer" className="contact-link" title="Get directions" style={{ background: 'var(--accent-soft)', borderColor: 'var(--line)', color: 'var(--accent-ink)' }}>
                                                     🗺️ Directions
                                                 </a>
                                             )}

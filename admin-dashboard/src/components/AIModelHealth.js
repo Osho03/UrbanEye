@@ -107,14 +107,14 @@ const AIModelHealth = () => {
             }}>
                 <div>
                     <h3 style={{
-                        fontSize: "0.8rem", textTransform: "uppercase", color: "var(--accent-2)",
+                        fontSize: "0.8rem", textTransform: "uppercase", color: "var(--accent-ink)",
                         margin: 0, fontWeight: 700, letterSpacing: "0.08em"
                     }}>AI Model Health · Self-improving Pipeline</h3>
                     <p style={{ margin: "6px 0 0", fontSize: "0.88rem", color: "var(--text-dim)" }}>
                         <strong style={{ color: "var(--text)" }}>{health.dataset_images || 0}</strong> verified citizen photos in the training set
                         {" · "}
                         {health.auto_retrain_enabled
-                            ? <span style={{ color: "var(--accent-2)", fontWeight: 600 }}>
+                            ? <span style={{ color: "var(--accent-ink)", fontWeight: 600 }}>
                                 self-training ACTIVE (checks every {health.thresholds?.schedule_minutes || 30} min)
                             </span>
                             : <span style={{ color: "var(--text-dim)" }}>auto-retrain disabled on this host</span>}
@@ -134,15 +134,15 @@ const AIModelHealth = () => {
                 gap: "1.5rem", marginTop: "1.25rem"
             }}>
                 <div>
-                    <AccBar label="Object Detector (YOLOv8)" metrics={yolo} color="#FFB29D" />
-                    <AccBar label="Image Classifier (MobileNetV2)" metrics={mobilenet} color="#FF806A" />
+                    <AccBar label="Object Detector (YOLOv8)" metrics={yolo} color="#A52E36" />
+                    <AccBar label="Image Classifier (MobileNetV2)" metrics={mobilenet} color="#E25454" />
                     <p style={{ fontSize: "0.75rem", color: "var(--text-dim)", marginTop: "0.75rem" }}>
                         Tested against <strong style={{ color: "var(--text)" }}>{health.eval?.n_samples || 0}</strong> held-out citizen photos on {health.eval?.generated_at || "—"}.
                     </p>
                 </div>
 
                 <div>
-                    <p style={{ margin: 0, fontSize: "0.8rem", color: "var(--accent-2)", fontWeight: 600 }}>
+                    <p style={{ margin: 0, fontSize: "0.8rem", color: "var(--accent-ink)", fontWeight: 600 }}>
                         {running ? "Re-measuring every model now…" : "Forecast / Guard State"}
                     </p>
                     <p style={{ fontSize: "0.85rem", color: "var(--text-dim)", marginTop: "0.4rem", lineHeight: 1.5 }}>
@@ -168,7 +168,7 @@ const AIModelHealth = () => {
                     }}>
                         {chartList.map(([label, url]) => (
                             <div key={label} style={{
-                                background: "rgba(37,9,14,0.25)", borderRadius: "12px",
+                                background: "var(--surface-strong)", borderRadius: "12px",
                                 padding: "0.75rem", border: "1px solid var(--line)"
                             }}>
                                 <p style={{ fontSize: "0.75rem", fontWeight: 600, color: "var(--text)", margin: "0 0 0.5rem" }}>{label}</p>

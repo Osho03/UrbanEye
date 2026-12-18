@@ -3,7 +3,7 @@ import React from "react";
 const STYLES = {
     loading: { color: "var(--text-dim)", border: "var(--line)" },
     empty: { color: "var(--text)", border: "var(--line)" },
-    error: { color: "var(--accent-2)", border: "rgba(226,84,84,0.45)" },
+    error: { color: "var(--accent-ink)", border: "rgba(226,84,84,0.45)" },
 };
 
 const LABELS = {

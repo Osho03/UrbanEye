@@ -89,12 +89,12 @@ const Dashboard = () => {
         datasets: [{
             label: "Count",
             data: sevValues,
-            backgroundColor: ["#A52E36", "#E25454", "#FF806A", "#FFB29D"],
+            backgroundColor: ["#A52E36", "#E25454", "#FF806A", "#7A3A40"],
             borderRadius: 4
         }]
     };
 
-    const gridStyle = "rgba(255,229,222,0.10)";
+    const gridStyle = "rgba(53,16,22,0.08)";
 
     return (
         <div style={{ paddingBottom: "2rem", minWidth: 0 }}>
@@ -184,8 +184,8 @@ const Dashboard = () => {
                                 responsive: true,
                                 maintainAspectRatio: false,
                                 scales: {
-                                    y: { beginAtZero: true, grid: { borderDash: [2, 4], color: gridStyle }, ticks: { color: "#FFB29D" } },
-                                    x: { grid: { display: false }, ticks: { color: "#FFB29D" } }
+                                    y: { beginAtZero: true, grid: { borderDash: [2, 4], color: gridStyle }, ticks: { color: "#7A3A40" } },
+                                    x: { grid: { display: false }, ticks: { color: "#7A3A40" } }
                                 },
                                 plugins: { legend: { display: false } }
                             }}
@@ -203,8 +203,8 @@ const Dashboard = () => {
                                 responsive: true,
                                 maintainAspectRatio: false,
                                 scales: {
-                                    x: { beginAtZero: true, grid: { borderDash: [2, 4], color: gridStyle }, ticks: { color: "#FFB29D" } },
-                                    y: { grid: { display: false }, ticks: { color: "#FFB29D" } }
+                                    x: { beginAtZero: true, grid: { borderDash: [2, 4], color: gridStyle }, ticks: { color: "#7A3A40" } },
+                                    y: { grid: { display: false }, ticks: { color: "#7A3A40" } }
                                 },
                                 plugins: { legend: { display: false } }
                             }}
