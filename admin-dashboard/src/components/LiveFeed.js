@@ -89,12 +89,8 @@ const LiveFeed = () => {
 
   return (
     <div className="card" style={{
-      background: "rgba(255,255,255,0.06)",
-      borderRadius: "16px",
-      padding: "1.5rem",
-      boxShadow: "0 8px 32px rgba(0,0,0,0.18)",
       marginBottom: "2rem",
-      borderLeft: connected ? "4px solid var(--accent-2)" : "4px solid #FB923C"
+      borderLeft: connected ? "4px solid var(--ok)" : "4px solid #FB923C"
     }}>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "0.5rem" }}>
         <div>

@@ -14,7 +14,7 @@ const TYPE_COLORS = {
     sidewalk_damage: "#38A169",
 };
 
-const SeasonalPatterns = () => {
+const SeasonalPatterns = ({ refreshTrigger = 0 }) => {
     const [data, setData] = useState(null);
     const [error, setError] = useState(false);
     const [loading, setLoading] = useState(true);
@@ -27,8 +27,10 @@ const SeasonalPatterns = () => {
     };
 
     useEffect(() => {
-        fetchPatterns(true);
-    }, []);
+        fetchPatterns(refreshTrigger === 0);
+        const interval = setInterval(() => fetchPatterns(false), 60000);
+        return () => clearInterval(interval);
+    }, [refreshTrigger]);
 
     if (loading) return <StateBlock variant="loading" />;
     if (error) return <StateBlock variant="error" onRetry={() => fetchPatterns(true)} />;
@@ -51,11 +53,7 @@ const SeasonalPatterns = () => {
     );
 
     return (
-        <div className="card" style={{
-            borderRadius: "16px", padding: "1.5rem",
-            boxShadow: "0 8px 32px rgba(0,0,0,0.18)", gridColumn: "1 / -1",
-            border: "1px solid rgba(255,255,255,0.1)"
-        }}>
+        <div className="card" style={{ gridColumn: "1 / -1" }}>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", flexWrap: "wrap" }}>
                 <h3 style={{ margin: "0 0 0.2rem", fontSize: "1rem", fontWeight: 600, color: "var(--text)" }}>
                     Seasonal Intelligence

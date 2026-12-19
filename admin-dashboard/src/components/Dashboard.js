@@ -34,6 +34,7 @@ const Dashboard = () => {
     const [stats, setStats] = useState(null);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(false);
+    const [refreshTrigger, setRefreshTrigger] = useState(0);
 
     useEffect(() => {
         fetchStats(true);
@@ -103,7 +104,7 @@ const Dashboard = () => {
                     <h1>City Manager's Dashboard</h1>
                     <p>Real-time overview of city infrastructure health</p>
                 </div>
-                <button onClick={() => fetchStats(true)} className="btn btn-primary">Refresh Data</button>
+                <button onClick={() => { fetchStats(true); setRefreshTrigger((n) => n + 1); }} className="btn btn-primary">Refresh Data</button>
             </div>
 
             <AnomalyAlerts />
@@ -203,8 +204,8 @@ const Dashboard = () => {
                     </div>
                 </div>
 
-                <SeasonalPatterns />
-                <TrendCharts />
+                <SeasonalPatterns refreshTrigger={refreshTrigger} />
+                <TrendCharts refreshTrigger={refreshTrigger} />
             </div>
         </div>
     );

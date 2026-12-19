@@ -19,7 +19,7 @@ const PALETTE = [
   "#8E2C38", "#C0504D", "#D96B6B", "#5A2029",
 ];
 
-const TrendCharts = () => {
+const TrendCharts = ({ refreshTrigger = 0 }) => {
   const [days, setDays] = useState(30);
   const [granularity, setGranularity] = useState("daily");
   const [data, setData] = useState(null);
@@ -27,13 +27,17 @@ const TrendCharts = () => {
 
   useEffect(() => {
     let alive = true;
-    setLoading(true);
-    api
-      .getTrends(days, granularity)
-      .then((res) => { if (alive) { setData(res.data); setLoading(false); } })
-      .catch(() => { if (alive) setLoading(false); });
-    return () => { alive = false; };
-  }, [days, granularity]);
+    const fetchTrends = (showLoading = false) => {
+      if (showLoading) setLoading(true);
+      api
+        .getTrends(days, granularity)
+        .then((res) => { if (alive) { setData(res.data); setLoading(false); } })
+        .catch(() => { if (alive) setLoading(false); });
+    };
+    fetchTrends(true);
+    const interval = setInterval(() => fetchTrends(false), 30000);
+    return () => { alive = false; clearInterval(interval); };
+  }, [days, granularity, refreshTrigger]);
 
   const toggle = (group, value) => {
     if (group === "days") setDays(value);
@@ -77,18 +81,16 @@ const TrendCharts = () => {
     : "";
 
   const btnStyle = (active) => ({
-    padding: "5px 14px", borderRadius: "8px", border: "none", cursor: "pointer",
+    padding: "6px 14px", borderRadius: "8px", border: "none", cursor: "pointer",
     fontSize: "0.8rem", fontWeight: 700,
-    background: active ? "var(--accent)" : "var(--accent-soft)",
-    color: active ? "var(--text)" : "var(--text-dim)",
+    background: active ? "var(--accent)" : "transparent",
+    color: active ? "#ffffff" : "var(--text-dim)",
     transition: "all 0.2s",
   });
 
   return (
     <div className="card" style={{
-      background: "var(--surface)", borderRadius: "16px", padding: "1.5rem", minWidth: 0,
-      boxShadow: "var(--shadow)", gridColumn: "1 / -1",
-      border: "1px solid rgba(255,255,255,0.1)"
+      background: "var(--surface)", gridColumn: "1 / -1"
     }}>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "0.75rem" }}>
         <div>
@@ -100,12 +102,12 @@ const TrendCharts = () => {
           </p>
         </div>
         <div style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}>
-          <div style={{ display: "flex", gap: "6px", background: "rgba(255,255,255,0.05)", border: "1px solid rgba(255,255,255,0.12)", borderRadius: "10px", padding: "3px" }}>
+          <div style={{ display: "flex", gap: "4px", background: "var(--surface-strong)", border: "1px solid var(--line)", borderRadius: "10px", padding: "3px" }}>
             {[7, 30, 90].map((d) => (
               <button key={d} onClick={() => toggle("days", d)} style={btnStyle(days === d)}>{d}d</button>
             ))}
           </div>
-          <div style={{ display: "flex", gap: "6px", background: "rgba(255,255,255,0.05)", border: "1px solid rgba(255,255,255,0.12)", borderRadius: "10px", padding: "3px" }}>
+          <div style={{ display: "flex", gap: "4px", background: "var(--surface-strong)", border: "1px solid var(--line)", borderRadius: "10px", padding: "3px" }}>
             <button onClick={() => toggle("granularity", "daily")} style={btnStyle(granularity === "daily")}>Daily</button>
             <button onClick={() => toggle("granularity", "hourly")} style={btnStyle(granularity === "hourly")}>Hourly</button>
           </div>
