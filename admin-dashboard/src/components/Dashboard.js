@@ -30,16 +30,27 @@ ChartJS.register(
     Title
 );
 
+const readCachedStats = () => {
+    try {
+        const raw = sessionStorage.getItem("ue_stats_cache");
+        return raw ? JSON.parse(raw) : null;
+    } catch (_) {
+        return null;
+    }
+};
+
 const Dashboard = () => {
-    const [stats, setStats] = useState(null);
-    const [loading, setLoading] = useState(true);
+    const initialStats = readCachedStats();
+    const [stats, setStats] = useState(initialStats);
+    const [loading, setLoading] = useState(!initialStats);
     const [error, setError] = useState(false);
     const [refreshTrigger, setRefreshTrigger] = useState(0);
 
     useEffect(() => {
-        fetchStats(true);
+        fetchStats(!initialStats);
         const interval = setInterval(() => fetchStats(false), 10000);
         return () => clearInterval(interval);
+        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
 
     const fetchStats = async (showLoading = false) => {
@@ -47,21 +58,20 @@ const Dashboard = () => {
         try {
             const res = await api.getStats();
             setStats(res.data);
+            try {
+                sessionStorage.setItem("ue_stats_cache", JSON.stringify(res.data));
+            } catch (_) {}
             setError(false);
             setLoading(false);
         } catch (err) {
             console.error("Error fetching stats:", err);
-            setError(true);
+            if (!stats) setError(true);
             setLoading(false);
         }
     };
 
-    if (loading) return <StateBlock variant="loading" />;
-    if (error) return <StateBlock variant="error" onRetry={() => fetchStats(true)} />;
-    if (!stats) return <StateBlock variant="empty" />;
-
-    const resolutionRate = stats.total > 0 ? ((stats.resolved / stats.total) * 100).toFixed(1) : 0;
-    const resolutionData = {
+    const resolutionRate = stats && stats.total > 0 ? ((stats.resolved / stats.total) * 100).toFixed(1) : 0;
+    const resolutionData = stats ? {
         labels: ["Resolved", "Unresolved"],
         datasets: [{
             data: [stats.resolved, stats.total - stats.resolved],
@@ -69,10 +79,10 @@ const Dashboard = () => {
             borderWidth: 0,
             cutout: "75%"
         }]
-    };
+    } : null;
 
-    const deptLabels = Object.keys(stats.by_dept || {});
-    const deptValues = Object.values(stats.by_dept || {});
+    const deptLabels = Object.keys(stats?.by_dept || {});
+    const deptValues = Object.values(stats?.by_dept || {});
     const deptData = {
         labels: deptLabels,
         datasets: [{
@@ -83,8 +93,8 @@ const Dashboard = () => {
         }]
     };
 
-    const sevLabels = Object.keys(stats.by_severity || {});
-    const sevValues = Object.values(stats.by_severity || {});
+    const sevLabels = Object.keys(stats?.by_severity || {});
+    const sevValues = Object.values(stats?.by_severity || {});
     const severityData = {
         labels: sevLabels,
         datasets: [{
@@ -115,6 +125,15 @@ const Dashboard = () => {
             <div style={{ marginBottom: "2rem" }}>
                 <PredictiveMaintenance />
             </div>
+
+            {loading && !stats ? (
+                <StateBlock variant="loading" />
+            ) : error && !stats ? (
+                <StateBlock variant="error" onRetry={() => fetchStats(true)} />
+            ) : !stats ? (
+                <StateBlock variant="empty" />
+            ) : (
+                <>
 
             <div className="kpi-grid">
                 <div className="card paper">
@@ -207,6 +226,8 @@ const Dashboard = () => {
                 <SeasonalPatterns refreshTrigger={refreshTrigger} />
                 <TrendCharts refreshTrigger={refreshTrigger} />
             </div>
+                </>
+            )}
         </div>
     );
 };

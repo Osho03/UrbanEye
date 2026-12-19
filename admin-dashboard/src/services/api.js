@@ -44,6 +44,7 @@ http.interceptors.response.use(
 );
 
 export const api = {
+    warmUp: () => http.get("/health", { timeout: 60000 }),
     login: (username, password) => http.post("/admin/login", { username, password }),
 
     getStats: () => http.get("/analytics/stats"),

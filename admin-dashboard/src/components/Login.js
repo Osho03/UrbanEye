@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import api from "../services/api";
 import { useNavigate } from "react-router-dom";
 
@@ -6,21 +6,39 @@ const Login = ({ onLogin }) => {
     const [username, setUsername] = useState("");
     const [password, setPassword] = useState("");
     const [error, setError] = useState("");
+    const [submitting, setSubmitting] = useState(false);
     const navigate = useNavigate();
+
+    useEffect(() => {
+        // Pre-warm Render backend while the user types credentials
+        api.warmUp().catch(() => {});
+    }, []);
 
     const handleSubmit = async (e) => {
         e.preventDefault();
+        if (submitting) return;
         setError("");
+        setSubmitting(true);
 
         try {
             const res = await api.login(username, password);
 
             if (res.data.success) {
+                // Prefetch dashboard stats in background while navigating
+                api.getStats()
+                    .then((statsRes) => {
+                        try {
+                            sessionStorage.setItem("ue_stats_cache", JSON.stringify(statsRes.data));
+                        } catch (_) {}
+                    })
+                    .catch(() => {});
                 onLogin(res.data.token);
                 navigate("/dashboard");
             }
         } catch (err) {
             setError(err.response?.data?.message || "Login failed. Check credentials.");
+        } finally {
+            setSubmitting(false);
         }
     };
 
@@ -64,8 +82,8 @@ const Login = ({ onLogin }) => {
                         />
                     </div>
 
-                    <button type="submit" className="login-btn">
-                        Login to Dashboard
+                    <button type="submit" className="login-btn" disabled={submitting}>
+                        {submitting ? "Connecting to server..." : "Login to Dashboard"}
                     </button>
                 </form>
 
