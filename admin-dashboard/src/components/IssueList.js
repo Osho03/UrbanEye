@@ -83,30 +83,29 @@ const IssueList = () => {
                 </div>
             </div>
 
-            <div className="card" style={{ padding: '1.5rem' }}>
-                <div style={{ display: "flex", gap: "1rem", marginBottom: "1.5rem" }}>
-                    <div style={{ position: 'relative', flex: 1 }}>
+            <div className="card">
+                <div className="filter-bar">
+                    <div className="filter-search">
                         <input
                             placeholder="Search Intelligent Logs..."
                             value={search}
                             onChange={(e) => setSearch(e.target.value)}
-                            style={{ width: '100%', padding: "0.75rem 1rem 0.75rem 2.5rem", borderRadius: "10px", border: "1px solid rgba(255,255,255,0.12)", background: "rgba(255,255,255,0.06)" }}
                         />
-                        <span style={{ position: 'absolute', left: '12px', top: '50%', transform: 'translateY(-50%)', opacity: 0.4 }}></span>
+                        <span style={{ position: 'absolute', left: '12px', top: '50%', transform: 'translateY(-50%)', opacity: 0.45, pointerEvents: 'none' }}>🔍</span>
                     </div>
                     <select
+                        className="filter-select"
                         value={filter}
                         onChange={(e) => setFilter(e.target.value)}
-                        style={{ padding: "0.5rem 1rem", borderRadius: "10px", border: "1px solid rgba(255,255,255,0.12)", background: 'rgba(255,255,255,0.06)', fontWeight: '600', color: 'var(--text)' }}
                     >
-                        <option value="All" style={{ background: '#0f172a' }}>All Intelligence Tags</option>
-                        <option value="Pending" style={{ background: '#0f172a' }}>🔴 Pending Review</option>
-                        <option value="Assigned" style={{ background: '#0f172a' }}>🔵 In Progress</option>
-                        <option value="Resolved" style={{ background: '#0f172a' }}>🟢 Resolved</option>
+                        <option value="All">All Intelligence Tags</option>
+                        <option value="Pending">Pending Review</option>
+                        <option value="Assigned">In Progress</option>
+                        <option value="Resolved">Resolved</option>
                     </select>
                 </div>
 
-                <div style={{ overflowX: 'auto' }}>
+                <div className="table-scroll">
                     <table className="data-table">
                         <thead>
                             <tr>

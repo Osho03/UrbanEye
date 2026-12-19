@@ -129,10 +129,7 @@ const AIModelHealth = () => {
                 </button>
             </div>
 
-            <div style={{
-                display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(0, 1fr))",
-                gap: "1.5rem", marginTop: "1.25rem"
-            }}>
+            <div className="two-col-grid" style={{ marginTop: "1.25rem" }}>
                 <div>
                     <AccBar label="Object Detector (YOLOv8)" metrics={yolo} color="#A52E36" />
                     <AccBar label="Image Classifier (MobileNetV2)" metrics={mobilenet} color="#E25454" />
@@ -163,9 +160,7 @@ const AIModelHealth = () => {
                         fontSize: "0.72rem", color: "var(--text-dim)", marginBottom: "0.75rem",
                         textTransform: "uppercase", letterSpacing: "0.08em"
                     }}>Live Benchmark Charts</p>
-                    <div style={{
-                        display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(0, 1fr))", gap: "1rem"
-                    }}>
+                    <div className="two-col-grid">
                         {chartList.map(([label, url]) => (
                             <div key={label} style={{
                                 background: "var(--surface-strong)", borderRadius: "12px",

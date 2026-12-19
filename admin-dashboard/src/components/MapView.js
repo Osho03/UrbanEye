@@ -130,7 +130,7 @@ const MapView = () => {
                 </div>
             </div>
 
-            <div className="card" style={{ padding: 0, overflow: "hidden", height: "min(70vh, 720px)", borderRadius: '16px' }}>
+            <div className="card map-frame">
                 <MapContainer
                     center={defaultCenter}
                     zoom={5}

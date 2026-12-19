@@ -115,18 +115,13 @@ const Dashboard = () => {
                 <PredictiveMaintenance />
             </div>
 
-            <div style={{
-                display: "grid",
-                gridTemplateColumns: "repeat(auto-fit, minmax(0, 1fr))",
-                gap: "1.25rem",
-                marginBottom: "2rem"
-            }}>
+            <div className="kpi-grid">
                 <div className="card paper">
                     <h3 style={{
                         fontSize: "0.78rem", textTransform: "uppercase", color: "var(--text-dim)",
                         margin: 0, letterSpacing: "0.08em", fontWeight: 700
                     }}>Total Reports</h3>
-                    <div style={{ fontSize: "2.5rem", fontWeight: 700, color: "var(--text)", marginTop: "1rem" }}>
+                    <div className="stat-value" style={{ fontSize: "2.5rem", fontWeight: 800, color: "var(--text)", marginTop: "1rem" }}>
                         {stats.total.toLocaleString()}
                     </div>
                 </div>
@@ -170,11 +165,7 @@ const Dashboard = () => {
                 </div>
             </div>
 
-            <div style={{
-                display: "grid",
-                gridTemplateColumns: "repeat(auto-fit, minmax(0, 1fr))",
-                gap: "1.25rem"
-            }}>
+            <div className="charts-grid">
                 <div className="card">
                     <h3 style={{ margin: "0 0 1.5rem 0", fontSize: "1rem", fontWeight: 600 }}>Department Workload</h3>
                     <div style={{ height: "250px", minWidth: 0 }}>

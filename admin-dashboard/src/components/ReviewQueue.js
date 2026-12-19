@@ -157,9 +157,7 @@ const ReviewQueue = () => {
                     fontSize: "0.72rem", textTransform: "uppercase", color: "var(--text-dim)",
                     margin: "0 0 8px", letterSpacing: "0.08em"
                 }}>Training set balance — thin classes surface first</p>
-                <div style={{
-                    display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(0, 1fr))", gap: "8px"
-                }}>
+                <div className="mini-stat-grid">
                     {CLASSES.map(([cls, label]) => {
                         const n = counts[cls] || 0;
                         const thin = n < fullest * 0.75;

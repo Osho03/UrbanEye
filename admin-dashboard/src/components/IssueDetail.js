@@ -174,20 +174,20 @@ const IssueDetail = () => {
                         </div>
                     )}
 
-                    <div className="card" style={{ borderLeft: "5px solid var(--accent)", background: "var(--accent-soft)" }}>
+                    <div className="card" style={{ borderLeft: "5px solid var(--accent)", background: "var(--surface-strong)" }}>
                         <h3 style={{ margin: 0, color: "var(--accent-ink)" }}>Impact Intelligence</h3>
-                        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "10px", marginTop: "1rem" }}>
-                            <div style={{ padding: "10px", background: "rgba(255,255,255,0.05)", borderRadius: "10px", textAlign: "center", border: "1px solid rgba(255,255,255,0.1)" }}>
+                        <div className="mini-stat-grid" style={{ marginTop: "1rem" }}>
+                            <div style={{ padding: "12px", background: "var(--surface)", borderRadius: "12px", textAlign: "center", border: "1px solid var(--line)" }}>
                                 <small style={{ color: "var(--text-dim)", display: "block" }}>Repair Cost</small>
-                                <strong style={{ fontSize: "1.1rem", color: "var(--accent-ink)" }}>₹{issue.estimated_repair_cost || 0}</strong>
+                                <strong className="stat-value" style={{ fontSize: "1.1rem", color: "var(--accent-ink)" }}>₹{issue.estimated_repair_cost || 0}</strong>
                             </div>
-                            <div style={{ padding: "10px", background: "rgba(255,255,255,0.05)", borderRadius: "10px", textAlign: "center", border: "1px solid rgba(255,255,255,0.1)" }}>
+                            <div style={{ padding: "12px", background: "var(--surface)", borderRadius: "12px", textAlign: "center", border: "1px solid var(--line)" }}>
                                 <small style={{ color: "var(--text-dim)", display: "block" }}>Affected Pop.</small>
-                                <strong style={{ fontSize: "1.1rem", color: "#FB923C" }}>{issue.affected_population || 0}</strong>
+                                <strong className="stat-value" style={{ fontSize: "1.1rem", color: "#d95b26" }}>{issue.affected_population || 0}</strong>
                             </div>
-                            <div style={{ padding: "10px", background: "rgba(255,255,255,0.05)", borderRadius: "10px", textAlign: "center", border: "1px solid rgba(255,255,255,0.1)", gridColumn: "span 2" }}>
+                            <div style={{ padding: "12px", background: "var(--surface)", borderRadius: "12px", textAlign: "center", border: "1px solid var(--line)" }}>
                                 <small style={{ color: "var(--text-dim)", display: "block" }}>Impact Radius</small>
-                                <strong style={{ fontSize: "1.1rem", color: "var(--accent-ink)" }}>{issue.impact_radius || 0} Meters</strong>
+                                <strong className="stat-value" style={{ fontSize: "1.1rem", color: "var(--accent-ink)" }}>{issue.impact_radius || 0} Meters</strong>
                             </div>
                         </div>
                     </div>
@@ -265,7 +265,8 @@ const IssueDetail = () => {
 
                         <div style={{ marginTop: "1.5rem" }}>
                             <h4>AI Analysis</h4>
-                            <table className="data-table" style={{ marginTop: "0.5rem" }}>
+                            <div className="table-scroll" style={{ marginTop: "0.5rem" }}>
+                            <table className="data-table">
                                 <tbody>
                                     <tr>
                                         <td><strong>Detected Type</strong></td>
@@ -311,6 +312,7 @@ const IssueDetail = () => {
                                     )}
                                 </tbody>
                             </table>
+                            </div>
                         </div>
                     </div>
                 </div> {/* Close card-column */}
@@ -369,7 +371,7 @@ const IssueDetail = () => {
 
                     <div style={{ marginBottom: "1.5rem" }}>
                         <label style={{ display: "block", marginBottom: "0.5rem", fontWeight: "600" }}>Update Status</label>
-                        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "0.5rem" }}>
+                        <div className="mini-stat-grid">
                             <button
                                 onClick={() => handleStatusUpdate("Assigned")}
                                 disabled={processing || issue.status === "Assigned"}
